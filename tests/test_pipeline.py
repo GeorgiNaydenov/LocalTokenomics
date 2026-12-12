@@ -346,6 +346,10 @@ def test_report_carries_scan_metadata(analysis: Analysis, report: Report) -> Non
     assert report.warnings == []
 
 
+def test_fixture_analysis_does_not_depend_on_the_real_date(analysis: Analysis) -> None:
+    assert analysis.rates_age_days == 0
+
+
 def test_report_of_applies_filters(analysis: Analysis) -> None:
     narrowed = report_of(analysis, clients=["codex-cli"])
     assert {bucket.key for bucket in narrowed.by_client} == {"codex-cli"}
