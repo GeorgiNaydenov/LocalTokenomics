@@ -375,9 +375,24 @@
     "expect_kind": "estimated"
   },
   {
+    "id": "gemini-4-carbon",
+    "expect_match": "gemini-4-carbon",
+    "expect_kind": "exact"
+  },
+  {
+    "id": "gemini-4-neon",
+    "expect_match": "gemini-4-neon",
+    "expect_kind": "exact"
+  },
+  {
+    "id": "gemini-4-hydrogen",
+    "expect_match": "gemini-4-hydrogen",
+    "expect_kind": "exact"
+  },
+  {
     "id": "gemini-4-argon",
-    "expect_match": null,
-    "expect_kind": "none"
+    "expect_match": "gemini-4-argon",
+    "expect_kind": "exact"
   },
   {
     "id": "gemini-4",

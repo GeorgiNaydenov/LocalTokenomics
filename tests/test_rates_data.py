@@ -60,6 +60,11 @@ UNVERIFIED_ROWS = frozenset(
         "gpt-5.1-codex-max",
         "gpt-5.1-codex-mini",
         "gpt-5.2-codex",
+        # Google no longer lists these on its pricing page; requests route to a replacement.
+        "gemini-3.7-flash",
+        "gemini-3.5-flash",
+        "gemini-2.5-pro",
+        "gemini-2.5-flash",
     }
 )
 
@@ -763,14 +768,113 @@ def test_openai_rows_are_verified_the_day_they_were_read() -> None:
             assert row["verified"] == OPENAI_READ_ON, row["match"]
 
 
-def test_gemini_3_8_flash_introductory_price_ends_after_2026_12_31() -> None:
+@pytest.mark.parametrize("model", ["gemini-3.8-flash", "gemini-3.6-flash"])
+def test_gemini_3_8_flash_introductory_price_ends_after_2026_12_31(model: str) -> None:
     usage = {"uncached_input": M, "cache_read": M, "output": M}
     # intro 0.75 + read 0.075 + out 3.75 = 4.575
-    intro = cost("gemini-3.8-flash", when="2026-12-31T23:59:59", **usage)
+    intro = cost(model, when="2026-12-31T23:59:59", **usage)
     assert intro.total == pytest.approx(4.575)
     # from 2027-01-01: 1.50 + 0.15 + 7.50 = 9.15
-    later = cost("gemini-3.8-flash", when="2027-01-01T00:00:00", **usage)
+    later = cost(model, when="2027-01-01T00:00:00", **usage)
     assert later.total == pytest.approx(9.15)
+    # the tiers double with it: flex 0.375 -> 0.75 in, priority 1.35 -> 2.70 in
+    for tier, before, after in (("flex", 0.375, 0.75), ("priority", 1.35, 2.70)):
+        assert _per_million(model, tier, "uncached_input", "2026-12-31T12:00:00") == (
+            pytest.approx(before)
+        )
+        assert _per_million(model, tier, "uncached_input", "2027-01-02T12:00:00") == (
+            pytest.approx(after)
+        )
+
+
+# Gemini 4, read from ai.google.dev on 2026-12-12 (per 1M tokens): Standard, then Batch and Flex
+# (the same price), then Priority; each as (input, output, cached input). No long context band.
+GEMINI_4: dict[str, tuple[tuple[float, float, float], ...]] = {
+    "gemini-4-carbon": ((4, 20, 0.2), (2, 10, 0.1), (7.2, 36, 0.36)),
+    "gemini-4-neon": ((3, 15, 0.15), (1.5, 7.5, 0.075), (5.4, 27, 0.27)),
+    "gemini-4-hydrogen": ((1.5, 7.5, 0.075), (0.75, 3.75, 0.0375), (2.7, 13.5, 0.135)),
+    "gemini-4-argon": ((4, 20, 0.2), (2, 10, 0.1), (7.2, 36, 0.36)),
+}
+
+
+@pytest.mark.parametrize("model", sorted(GEMINI_4))
+def test_gemini_4_rows_match_the_page(model: str) -> None:
+    found = TABLE.lookup(model)
+    assert found is not None and found.match_kind == "exact", model
+    standard, batch, priority = GEMINI_4[model]
+    for tier, prices in (
+        ("standard", standard),
+        ("batch", batch),
+        ("flex", batch),
+        ("priority", priority),
+    ):
+        price_in, price_out, cached = prices
+        when = "2026-12-01T12:00:00"
+        assert _per_million(model, tier, "uncached_input", when) == pytest.approx(price_in), tier
+        assert _per_million(model, tier, "output", when) == pytest.approx(price_out), tier
+        assert _per_million(model, tier, "cache_read", when) == pytest.approx(cached), tier
+    # Gemini 4 has no long context band: 300,000 input tokens still bill the base price
+    assert cost(model, "2026-12-01T12:00:00", uncached_input=300_000).total == (
+        pytest.approx(0.3 * standard[0])
+    )
+
+
+def test_gemini_4_argon_is_retired_and_routes_to_carbon() -> None:
+    row = next(r for r in ROWS if r["match"] == "gemini-4-argon")
+    assert row["status"] == "retired"
+    assert row["retired"] == "2026-12-15"
+    # priced from its own row until the shutdown; the note names the replacement
+    assert "gemini-4-carbon" in row["note"]
+    assert cost("gemini-4-argon", "2026-12-01T12:00:00", uncached_input=M).total == (
+        pytest.approx(4.0)
+    )
+
+
+def test_gemini_4_is_no_longer_an_unpriced_watchlist_entry() -> None:
+    # the entry meant "no Gemini 4 id exists yet"; four ids now exist with their own rows
+    assert "gemini-4" not in {entry["match"] for entry in RAW["unpriced_models"]}
+
+
+def test_gemini_3_5_flash_lite_batch_cached_input_is_0_015() -> None:
+    # the page prints $0.015 for Batch and $0.02 for Flex
+    assert _per_million("gemini-3.5-flash-lite", "batch", "cache_read") == pytest.approx(0.015)
+    assert _per_million("gemini-3.5-flash-lite", "flex", "cache_read") == pytest.approx(0.02)
+
+
+@pytest.mark.parametrize(
+    ("model", "replacement"),
+    [
+        ("gemini-3.7-flash", "gemini-3.8-flash"),
+        ("gemini-3.5-flash", "gemini-3.6-flash"),
+        ("gemini-2.5-pro", "gemini-3.8-flash"),
+        ("gemini-2.5-flash", "gemini-3.5-flash-lite"),
+    ],
+)
+def test_gemini_rows_off_the_pricing_page_name_where_requests_route(
+    model: str, replacement: str
+) -> None:
+    row = next(r for r in ROWS if r["match"] == model)
+    # the pricing page no longer lists the id; its history is still priced from the old row
+    assert row["status"] == "retired"
+    assert row["verified"] is None
+    assert replacement in row["note"]
+    assert cost(model, "2026-06-01T12:00:00", uncached_input=100_000).total > 0
+
+
+def test_google_rows_cite_google_pages() -> None:
+    google = [row for row in ROWS if row["provider"] == "google"]
+    assert len(google) >= 18
+    for row in google:
+        host = row["source"].split("/")[2]
+        assert host in {"ai.google.dev", "aistudio.google.com"}, (row["match"], row["source"])
+
+
+def test_google_rows_are_verified_the_day_they_were_read() -> None:
+    for row in (r for r in ROWS if r["provider"] == "google"):
+        if row["verified"] is None:
+            assert row["status"] == "retired", row["match"]
+        else:
+            assert row["verified"] == "2026-12-12", row["match"]
 
 
 @pytest.mark.parametrize(
