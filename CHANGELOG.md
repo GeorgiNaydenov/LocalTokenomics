@@ -16,6 +16,10 @@ All notable changes to this project are documented here. The format follows
   request once its total input passes 100,000 tokens). Fable 5.2 requests were estimated from the
   Fable 5 row at $10 and $50 before. The demo logs now include Fable 5.2 and Haiku 5.5, with
   requests just under and over the Haiku 5.5 threshold.
+- Price rows for Gemini 4 Carbon ($4 input, $20 output), Gemini 4 Neon ($3 and $15) and Gemini 4
+  Hydrogen ($1.50 and $7.50), with cached input, batch, flex and priority prices. Gemini CLI
+  requests on these ids were unpriced before. Gemini 4 Argon is priced as Carbon and marked
+  retired on 2026-12-15, when Google routes it to Carbon.
 
 ### Changed
 
@@ -24,6 +28,11 @@ All notable changes to this project are documented here. The format follows
   GPT-5, GPT-5 mini, GPT-5 nano, GPT-5 pro, o3, o3 pro and the other models OpenAI has shut down
   are marked retired with their shutdown date and still price older requests. The Pricing page
   detail shows the retirement date.
+- Every Google row was re-read against ai.google.dev on 2026-12-12. Gemini 3.8 Flash and 3.6
+  Flash keep the introductory price through 2026-12-31 and double from 2027-01-01 in every tier.
+  Gemini 3.5 Flash-Lite batch cached input is $0.015, not $0.02. Gemini 3.7 Flash, 3.5 Flash,
+  2.5 Pro and 2.5 Flash, which the pricing page no longer lists, are marked retired and keep
+  their historical prices without a verified date.
 - Every Anthropic row was re-read against platform.claude.com on 2026-12-12. Claude Sonnet 5.5
   cache reads cost $0.10, not $0.20, from 2026-10-07 (earlier requests keep $0.20), Claude Sonnet
   4.5 is marked retired on 2026-11-30, and Claude Haiku 3.5, which the page no longer lists, keeps
