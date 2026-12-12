@@ -5,7 +5,7 @@
   "notes": [
     "2026-10-01: every row carries `source` (vendor page), `verified` (date the page was read; null = vendor page no longer lists the model, historical price kept), `status` and, where the vendor states it, `context_window`. Reasoning/thinking tokens are billed as output. Nothing here is fetched at runtime.",
     "2026-12-12 Anthropic (platform.claude.com pricing, models, deprecations and release notes, read this day): claude-fable-5-2 and claude-mythos-5-2 added at $8/$40 (cache read $0.20, 5m write $10, 1h write $16; fast $16/$80); claude-haiku-5-5 added at $0.10/$0.50 with a whole-request band over 100,000 prompt tokens at $0.50/$2.50 (cache read $0.05, writes $0.625 and $1); Sonnet 5.5 cache read $0.10 from 2026-10-07 (earlier history $0.20); Opus 4.8 fast removed from 2026-11-30; Sonnet 4.5 retired 2026-11-30. Fast-variant cache prices are arithmetic (stacked multipliers). No long-context premium on 4.6 and later except Haiku 5.5. claude-3-7-sonnet, 3-5-sonnet, 3-5-haiku, 3-opus and 3-haiku are retired and off the pricing page (verified null, price historical). Not modelled yet, owned by the engine milestones: inference_geo us (1.1x on every price) and web search ($10 per 1,000 searches).",
-    "2026-10-01 OpenAI (developers.openai.com pricing + models): GPT-5.6 Sol promotional $4/$20 from 2026-08-21 through at least 2026-11-21, post-promo rate unannounced. Pre-cut periods (Sol $5/$30, Terra $2.50/$15, Luna $1/$6) come from developer-community announcements and hold base and cached prices only. >272K input bills the whole request at 2x input and 1.5x output. Flex = Batch rates; Fast mode stored as priority (plus fast on GPT-6). Pre-5.6 rows have no cache-write price (writes bill as input). codex-auto-review and gpt-5.3-codex-spark are unpriced.",
+    "2026-12-12 OpenAI (developers.openai.com pricing, models and deprecations, read this day): added GPT-6.3 Astra and GPT-6.2 Astra ($8/$40), GPT-6.2 Sol ($2/$10), GPT-6.1 Terra ($1/$5), GPT-6 Cyber ($20/$100), GPT-6 Rosalind and the Rosalind research and discovery rows, and the Law and Healthcare configurations. GPT-5.6 Sol is $5/$30 from 2026-12-01 after its promotional $4/$20 (the end date is the one the rate refresh brief settled; the pages state only the current price). GPT-6.2 Astra and Sol Ultrafast is promotional until 2027-02-28 and 6x Standard from 2027-03-01 (a period on each row). >272K input bills the whole request at 2x input, cached input and cache writes and 1.5x output. Cache writes: the 30 minute write rides on cache_write_5m and the 12 hour write on cache_write_1h; the page prints the 12 hour write as 2x the 30 minute write and the rows follow that where it prints only the 30 minute figure. Rows the page lists no write for bill writes as input. Fast mode (Priority processing, renamed 2026-07-30) is stored under both priority, the tier Codex logs write, and fast. Flex = Batch rates; GPT-6.3 Astra, GPT-6.2 Astra and GPT-6.2 Sol are Batch API only and have no flex row. Shut down per the deprecations page and kept priced from their last read: gpt-5, gpt-5-mini, gpt-5-nano, gpt-5-pro, o3, o3-pro (2026-12-11), o3-mini, o4-mini, gpt-4.1-nano (2026-10-23) and the gpt-5 and gpt-5.1 and gpt-5.2 codex rows (2026-07-23). Not modelled yet, owned by the engine milestones: background completion discounts (30% for the 2 hour window, 40% for the 8 hour window), regional processing +10%, FedRAMP +10%, Private Inference (alpha) +40%, web search $10 per 1,000 calls and the container and file search fees. codex-auto-review and gpt-5.3-codex-spark are unpriced.",
     "2026-10-01 Google (ai.google.dev pricing): Gemini 3.6, 3.7 and 3.8 Flash introductory $0.75/$0.075/$3.75 through 2026-12-31, then $1.50/$0.15/$7.50 from 2027-01-01. >200K prompts bill the whole request at the higher rate (3.1 Pro, 2.5 Pro). Gemini 4 Argon is a watchlist entry: no API id or paid access yet (announced $2/$10 intro, $4/$20 after). Not modelled: cache storage per token-hour, audio rates.",
     "2026-10-01 xAI (docs.x.ai): >=200K prompt tokens bill the whole request at the higher rate; priority 2x; batch -20% only for grok-4.3 and grok-4.20; grok-4.7 added at $2/$0.50/$6; grok-build is now grok-build-0.1. US regional endpoint +10% not modelled.",
     "2026-10-01 Meta (dev.meta.ai pricing): Muse Spark now has a paid API (standard $1.25/$0.15/$4.25, contributor $0.10/$0.002/$0.20); the earlier note that Meta has no per-token price is withdrawn. TypeSafe (docs.typesafe.ai): Jev $0.042/M input, output free, 64k per request, no caching or batch.",
@@ -605,35 +605,229 @@
       "context_window": 200000
     },
     {
-      "match": "gpt-6.1-sol",
+      "match": "gpt-6.3-astra",
       "provider": "openai",
-      "display": "GPT-6.1 Sol",
+      "display": "GPT-6.3 Astra",
+      "input": 8,
+      "output": 40,
+      "cache_read": 0.4,
+      "cache_write_5m": 10,
+      "cache_write_1h": 20,
+      "variants": {
+        "priority": {
+          "input": 16,
+          "output": 80,
+          "cache_read": 0.8,
+          "cache_write_5m": 20,
+          "cache_write_1h": 40
+        },
+        "fast": {
+          "input": 16,
+          "output": 80,
+          "cache_read": 0.8,
+          "cache_write_5m": 20,
+          "cache_write_1h": 40
+        }
+      },
+      "bands": [
+        {
+          "min_input_tokens": 272001,
+          "input": 16,
+          "output": 60,
+          "cache_read": 0.8,
+          "cache_write_5m": 20,
+          "cache_write_1h": 40,
+          "variants": {
+            "priority": {
+              "input": 32,
+              "output": 120,
+              "cache_read": 1.6,
+              "cache_write_5m": 40,
+              "cache_write_1h": 80
+            },
+            "fast": {
+              "input": 32,
+              "output": 120,
+              "cache_read": 1.6,
+              "cache_write_5m": 40,
+              "cache_write_1h": 80
+            }
+          }
+        }
+      ],
+      "context_window": 922000,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "verified": "2026-12-12",
+      "status": "ga",
+      "note": "Batch API only: this model does not support Flex processing. Context 1,050,000 / max input 922,000 (model page)."
+    },
+    {
+      "match": "gpt-6.2-astra",
+      "provider": "openai",
+      "display": "GPT-6.2 Astra",
+      "input": 8,
+      "output": 40,
+      "cache_read": 0.4,
+      "cache_write_5m": 10,
+      "cache_write_1h": 20,
+      "variants": {
+        "priority": {
+          "input": 16,
+          "output": 80,
+          "cache_read": 0.8,
+          "cache_write_5m": 20,
+          "cache_write_1h": 40
+        },
+        "fast": {
+          "input": 16,
+          "output": 80,
+          "cache_read": 0.8,
+          "cache_write_5m": 20,
+          "cache_write_1h": 40
+        },
+        "ultrafast": {
+          "input": 24,
+          "output": 120,
+          "cache_read": 1.2,
+          "cache_write_5m": 30,
+          "cache_write_1h": 60
+        }
+      },
+      "bands": [
+        {
+          "min_input_tokens": 272001,
+          "input": 16,
+          "output": 60,
+          "cache_read": 0.8,
+          "cache_write_5m": 20,
+          "cache_write_1h": 40,
+          "variants": {
+            "priority": {
+              "input": 32,
+              "output": 120,
+              "cache_read": 1.6,
+              "cache_write_5m": 40,
+              "cache_write_1h": 80
+            },
+            "fast": {
+              "input": 32,
+              "output": 120,
+              "cache_read": 1.6,
+              "cache_write_5m": 40,
+              "cache_write_1h": 80
+            },
+            "ultrafast": {
+              "input": 48,
+              "output": 180,
+              "cache_read": 2.4,
+              "cache_write_5m": 60,
+              "cache_write_1h": 120
+            }
+          }
+        }
+      ],
+      "context_window": 922000,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "verified": "2026-12-12",
+      "status": "ga",
+      "note": "Batch API only: this model does not support Flex processing. Promotional Ultrafast $24/$120 ends 2027-02-28 (Pacific time); from 2027-03-01 Ultrafast is 6x Standard (period below). Context 1,050,000 / max input 922,000 (model page).",
+      "periods": [
+        {
+          "from": "2027-03-01",
+          "input": 8,
+          "output": 40,
+          "cache_read": 0.4,
+          "cache_write_5m": 10,
+          "cache_write_1h": 20,
+          "variants": {
+            "priority": {
+              "input": 16,
+              "output": 80,
+              "cache_read": 0.8,
+              "cache_write_5m": 20,
+              "cache_write_1h": 40
+            },
+            "fast": {
+              "input": 16,
+              "output": 80,
+              "cache_read": 0.8,
+              "cache_write_5m": 20,
+              "cache_write_1h": 40
+            },
+            "ultrafast": {
+              "input": 48,
+              "output": 240,
+              "cache_read": 2.4,
+              "cache_write_5m": 60,
+              "cache_write_1h": 120
+            }
+          },
+          "bands": [
+            {
+              "min_input_tokens": 272001,
+              "input": 16,
+              "output": 60,
+              "cache_read": 0.8,
+              "cache_write_5m": 20,
+              "cache_write_1h": 40,
+              "variants": {
+                "priority": {
+                  "input": 32,
+                  "output": 120,
+                  "cache_read": 1.6,
+                  "cache_write_5m": 40,
+                  "cache_write_1h": 80
+                },
+                "fast": {
+                  "input": 32,
+                  "output": 120,
+                  "cache_read": 1.6,
+                  "cache_write_5m": 40,
+                  "cache_write_1h": 80
+                },
+                "ultrafast": {
+                  "input": 96,
+                  "output": 360,
+                  "cache_read": 4.8,
+                  "cache_write_5m": 120,
+                  "cache_write_1h": 240
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "match": "gpt-6.2-sol",
+      "provider": "openai",
+      "display": "GPT-6.2 Sol",
       "input": 2,
       "output": 10,
       "cache_read": 0.1,
       "cache_write_5m": 2.5,
-      "cache_write_1h": 2.5,
+      "cache_write_1h": 5,
       "variants": {
-        "flex": {
-          "input": 1,
-          "output": 5,
-          "cache_read": 0.05,
-          "cache_write_5m": 1.25,
-          "cache_write_1h": 1.25
-        },
         "priority": {
           "input": 4,
           "output": 20,
           "cache_read": 0.2,
           "cache_write_5m": 5,
-          "cache_write_1h": 5
+          "cache_write_1h": 10
         },
         "fast": {
           "input": 4,
           "output": 20,
           "cache_read": 0.2,
           "cache_write_5m": 5,
-          "cache_write_1h": 5
+          "cache_write_1h": 10
+        },
+        "ultrafast": {
+          "input": 6,
+          "output": 30,
+          "cache_read": 0.3,
+          "cache_write_5m": 7.5,
+          "cache_write_1h": 15
         }
       },
       "bands": [
@@ -643,27 +837,164 @@
           "output": 15,
           "cache_read": 0.2,
           "cache_write_5m": 5,
-          "cache_write_1h": 5,
+          "cache_write_1h": 10,
           "variants": {
-            "flex": {
-              "input": 2,
-              "output": 7.5,
-              "cache_read": 0.1,
-              "cache_write_5m": 2.5,
-              "cache_write_1h": 2.5
-            },
             "priority": {
               "input": 8,
               "output": 30,
               "cache_read": 0.4,
               "cache_write_5m": 10,
-              "cache_write_1h": 10
+              "cache_write_1h": 20
             },
             "fast": {
               "input": 8,
               "output": 30,
               "cache_read": 0.4,
               "cache_write_5m": 10,
+              "cache_write_1h": 20
+            },
+            "ultrafast": {
+              "input": 12,
+              "output": 45,
+              "cache_read": 0.6,
+              "cache_write_5m": 15,
+              "cache_write_1h": 30
+            }
+          }
+        }
+      ],
+      "context_window": 922000,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "verified": "2026-12-12",
+      "status": "ga",
+      "note": "Batch API only: this model does not support Flex processing. Promotional Ultrafast $6/$30 ends 2027-02-28 (Pacific time); from 2027-03-01 Ultrafast is 6x Standard (period below). Context 1,050,000 / max input 922,000 (model page).",
+      "periods": [
+        {
+          "from": "2027-03-01",
+          "input": 2,
+          "output": 10,
+          "cache_read": 0.1,
+          "cache_write_5m": 2.5,
+          "cache_write_1h": 5,
+          "variants": {
+            "priority": {
+              "input": 4,
+              "output": 20,
+              "cache_read": 0.2,
+              "cache_write_5m": 5,
+              "cache_write_1h": 10
+            },
+            "fast": {
+              "input": 4,
+              "output": 20,
+              "cache_read": 0.2,
+              "cache_write_5m": 5,
+              "cache_write_1h": 10
+            },
+            "ultrafast": {
+              "input": 12,
+              "output": 60,
+              "cache_read": 0.6,
+              "cache_write_5m": 15,
+              "cache_write_1h": 30
+            }
+          },
+          "bands": [
+            {
+              "min_input_tokens": 272001,
+              "input": 4,
+              "output": 15,
+              "cache_read": 0.2,
+              "cache_write_5m": 5,
+              "cache_write_1h": 10,
+              "variants": {
+                "priority": {
+                  "input": 8,
+                  "output": 30,
+                  "cache_read": 0.4,
+                  "cache_write_5m": 10,
+                  "cache_write_1h": 20
+                },
+                "fast": {
+                  "input": 8,
+                  "output": 30,
+                  "cache_read": 0.4,
+                  "cache_write_5m": 10,
+                  "cache_write_1h": 20
+                },
+                "ultrafast": {
+                  "input": 24,
+                  "output": 90,
+                  "cache_read": 1.2,
+                  "cache_write_5m": 30,
+                  "cache_write_1h": 60
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "match": "gpt-6.1-terra",
+      "provider": "openai",
+      "display": "GPT-6.1 Terra",
+      "input": 1,
+      "output": 5,
+      "cache_read": 0.05,
+      "cache_write_5m": 1.25,
+      "cache_write_1h": 2.5,
+      "variants": {
+        "flex": {
+          "input": 0.5,
+          "output": 2.5,
+          "cache_read": 0.025,
+          "cache_write_5m": 0.625,
+          "cache_write_1h": 1.25
+        },
+        "priority": {
+          "input": 2,
+          "output": 10,
+          "cache_read": 0.1,
+          "cache_write_5m": 2.5,
+          "cache_write_1h": 5
+        },
+        "fast": {
+          "input": 2,
+          "output": 10,
+          "cache_read": 0.1,
+          "cache_write_5m": 2.5,
+          "cache_write_1h": 5
+        }
+      },
+      "bands": [
+        {
+          "min_input_tokens": 272001,
+          "input": 2,
+          "output": 7.5,
+          "cache_read": 0.1,
+          "cache_write_5m": 2.5,
+          "cache_write_1h": 5,
+          "variants": {
+            "flex": {
+              "input": 1,
+              "output": 3.75,
+              "cache_read": 0.05,
+              "cache_write_5m": 1.25,
+              "cache_write_1h": 2.5
+            },
+            "priority": {
+              "input": 4,
+              "output": 15,
+              "cache_read": 0.2,
+              "cache_write_5m": 5,
+              "cache_write_1h": 10
+            },
+            "fast": {
+              "input": 4,
+              "output": 15,
+              "cache_read": 0.2,
+              "cache_write_5m": 5,
               "cache_write_1h": 10
             }
           }
@@ -671,7 +1002,92 @@
       ],
       "context_window": 922000,
       "source": "https://developers.openai.com/api/docs/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
+      "status": "ga",
+      "note": "Context 1,050,000 (model page)."
+    },
+    {
+      "match": "gpt-6.1-sol",
+      "provider": "openai",
+      "display": "GPT-6.1 Sol",
+      "input": 2,
+      "output": 10,
+      "cache_read": 0.1,
+      "cache_write_5m": 2.5,
+      "cache_write_1h": 5,
+      "variants": {
+        "flex": {
+          "input": 1,
+          "output": 5,
+          "cache_read": 0.05,
+          "cache_write_5m": 1.25,
+          "cache_write_1h": 2.5
+        },
+        "priority": {
+          "input": 4,
+          "output": 20,
+          "cache_read": 0.2,
+          "cache_write_5m": 5,
+          "cache_write_1h": 10
+        },
+        "fast": {
+          "input": 4,
+          "output": 20,
+          "cache_read": 0.2,
+          "cache_write_5m": 5,
+          "cache_write_1h": 10
+        },
+        "ultrafast": {
+          "input": 12,
+          "output": 60,
+          "cache_read": 0.6,
+          "cache_write_5m": 15,
+          "cache_write_1h": 30
+        }
+      },
+      "bands": [
+        {
+          "min_input_tokens": 272001,
+          "input": 4,
+          "output": 15,
+          "cache_read": 0.2,
+          "cache_write_5m": 5,
+          "cache_write_1h": 10,
+          "variants": {
+            "flex": {
+              "input": 2,
+              "output": 7.5,
+              "cache_read": 0.1,
+              "cache_write_5m": 2.5,
+              "cache_write_1h": 5
+            },
+            "priority": {
+              "input": 8,
+              "output": 30,
+              "cache_read": 0.4,
+              "cache_write_5m": 10,
+              "cache_write_1h": 20
+            },
+            "fast": {
+              "input": 8,
+              "output": 30,
+              "cache_read": 0.4,
+              "cache_write_5m": 10,
+              "cache_write_1h": 20
+            },
+            "ultrafast": {
+              "input": 24,
+              "output": 90,
+              "cache_read": 1.2,
+              "cache_write_5m": 30,
+              "cache_write_1h": 60
+            }
+          }
+        }
+      ],
+      "context_window": 922000,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "verified": "2026-12-12",
       "status": "ga"
     },
     {
@@ -682,28 +1098,28 @@
       "output": 10,
       "cache_read": 0.2,
       "cache_write_5m": 2.5,
-      "cache_write_1h": 2.5,
+      "cache_write_1h": 5,
       "variants": {
         "flex": {
           "input": 1,
           "output": 5,
           "cache_read": 0.1,
           "cache_write_5m": 1.25,
-          "cache_write_1h": 1.25
+          "cache_write_1h": 2.5
         },
         "priority": {
           "input": 4,
           "output": 20,
           "cache_read": 0.4,
           "cache_write_5m": 5,
-          "cache_write_1h": 5
+          "cache_write_1h": 10
         },
         "fast": {
           "input": 4,
           "output": 20,
           "cache_read": 0.4,
           "cache_write_5m": 5,
-          "cache_write_1h": 5
+          "cache_write_1h": 10
         }
       },
       "bands": [
@@ -713,35 +1129,35 @@
           "output": 15,
           "cache_read": 0.4,
           "cache_write_5m": 5,
-          "cache_write_1h": 5,
+          "cache_write_1h": 10,
           "variants": {
             "flex": {
               "input": 2,
               "output": 7.5,
               "cache_read": 0.2,
               "cache_write_5m": 2.5,
-              "cache_write_1h": 2.5
+              "cache_write_1h": 5
             },
             "priority": {
               "input": 8,
               "output": 30,
               "cache_read": 0.8,
               "cache_write_5m": 10,
-              "cache_write_1h": 10
+              "cache_write_1h": 20
             },
             "fast": {
               "input": 8,
               "output": 30,
               "cache_read": 0.8,
               "cache_write_5m": 10,
-              "cache_write_1h": 10
+              "cache_write_1h": 20
             }
           }
         }
       ],
       "context_window": 922000,
       "source": "https://developers.openai.com/api/docs/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga"
     },
     {
@@ -752,28 +1168,28 @@
       "output": 0.5,
       "cache_read": 0.01,
       "cache_write_5m": 0.125,
-      "cache_write_1h": 0.125,
+      "cache_write_1h": 0.25,
       "variants": {
         "flex": {
           "input": 0.05,
           "output": 0.25,
           "cache_read": 0.005,
           "cache_write_5m": 0.0625,
-          "cache_write_1h": 0.0625
+          "cache_write_1h": 0.125
         },
         "priority": {
           "input": 0.2,
           "output": 1.0,
           "cache_read": 0.02,
           "cache_write_5m": 0.25,
-          "cache_write_1h": 0.25
+          "cache_write_1h": 0.5
         },
         "fast": {
           "input": 0.2,
           "output": 1.0,
           "cache_read": 0.02,
           "cache_write_5m": 0.25,
-          "cache_write_1h": 0.25
+          "cache_write_1h": 0.5
         }
       },
       "bands": [
@@ -783,35 +1199,35 @@
           "output": 0.75,
           "cache_read": 0.02,
           "cache_write_5m": 0.25,
-          "cache_write_1h": 0.25,
+          "cache_write_1h": 0.5,
           "variants": {
             "flex": {
               "input": 0.1,
               "output": 0.375,
               "cache_read": 0.01,
               "cache_write_5m": 0.125,
-              "cache_write_1h": 0.125
+              "cache_write_1h": 0.25
             },
             "priority": {
               "input": 0.4,
               "output": 1.5,
               "cache_read": 0.04,
               "cache_write_5m": 0.5,
-              "cache_write_1h": 0.5
+              "cache_write_1h": 1
             },
             "fast": {
               "input": 0.4,
               "output": 1.5,
               "cache_read": 0.04,
               "cache_write_5m": 0.5,
-              "cache_write_1h": 0.5
+              "cache_write_1h": 1
             }
           }
         }
       ],
       "context_window": 922000,
       "source": "https://developers.openai.com/api/docs/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga"
     },
     {
@@ -822,35 +1238,35 @@
       "output": 50,
       "cache_read": 1,
       "cache_write_5m": 12.5,
-      "cache_write_1h": 12.5,
+      "cache_write_1h": 25,
       "variants": {
         "flex": {
           "input": 5,
           "output": 25,
           "cache_read": 0.5,
           "cache_write_5m": 6.25,
-          "cache_write_1h": 6.25
+          "cache_write_1h": 12.5
         },
         "priority": {
           "input": 20,
           "output": 100,
           "cache_read": 2,
           "cache_write_5m": 25,
-          "cache_write_1h": 25
+          "cache_write_1h": 50
         },
         "fast": {
           "input": 20,
           "output": 100,
           "cache_read": 2,
           "cache_write_5m": 25,
-          "cache_write_1h": 25
+          "cache_write_1h": 50
         },
         "ultrafast": {
           "input": 60,
           "output": 300,
           "cache_read": 6,
           "cache_write_5m": 75,
-          "cache_write_1h": 75
+          "cache_write_1h": 150
         }
       },
       "bands": [
@@ -860,43 +1276,68 @@
           "output": 75,
           "cache_read": 2,
           "cache_write_5m": 25,
-          "cache_write_1h": 25,
+          "cache_write_1h": 50,
           "variants": {
             "flex": {
               "input": 10,
               "output": 37.5,
               "cache_read": 1,
               "cache_write_5m": 12.5,
-              "cache_write_1h": 12.5
+              "cache_write_1h": 25
             },
             "priority": {
               "input": 40,
               "output": 150,
               "cache_read": 4,
               "cache_write_5m": 50,
-              "cache_write_1h": 50
+              "cache_write_1h": 100
             },
             "fast": {
               "input": 40,
               "output": 150,
               "cache_read": 4,
               "cache_write_5m": 50,
-              "cache_write_1h": 50
+              "cache_write_1h": 100
             },
             "ultrafast": {
               "input": 120,
               "output": 450,
               "cache_read": 12,
               "cache_write_5m": 150,
-              "cache_write_1h": 150
+              "cache_write_1h": 300
             }
           }
         }
       ],
       "context_window": 922000,
       "source": "https://developers.openai.com/api/docs/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga"
+    },
+    {
+      "match": "gpt-6-cyber",
+      "provider": "openai",
+      "display": "GPT-6 Cyber",
+      "input": 20,
+      "output": 100,
+      "cache_read": 2,
+      "cache_write_5m": 25,
+      "cache_write_1h": 50,
+      "bands": [
+        {
+          "min_input_tokens": 272001,
+          "input": 40,
+          "output": 150,
+          "cache_read": 4,
+          "cache_write_5m": 50,
+          "cache_write_1h": 100
+        }
+      ],
+      "context_window": 922000,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "verified": "2026-12-12",
+      "status": "ga",
+      "note": "Approval only (Daybreak program). Context 1,050,000 / max input 922,000 per model page."
     },
     {
       "match": "gpt-5.6-cyber",
@@ -906,60 +1347,563 @@
       "output": 75,
       "cache_read": 1.25,
       "cache_write_5m": 15.625,
-      "cache_write_1h": 15.625,
+      "cache_write_1h": 31.25,
       "context_window": 272000,
       "source": "https://developers.openai.com/api/docs/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga",
       "note": "Approval only (Daybreak program). Cache write 1.25x input ($15.625) per the pricing page's Cyber table. Context 400,000 / max input 272,000 per model page; no long-context band or other tiers published."
     },
     {
-      "match": "gpt-5.6-sol",
+      "match": "gpt-6-rosalind",
       "provider": "openai",
-      "display": "GPT-5.6 Sol",
-      "input": 4,
-      "output": 20,
+      "display": "GPT-6 Rosalind",
+      "input": 10,
+      "output": 50,
+      "cache_read": 1,
+      "cache_write_5m": 12.5,
+      "cache_write_1h": 25,
+      "bands": [
+        {
+          "min_input_tokens": 272001,
+          "input": 20,
+          "output": 75,
+          "cache_read": 2,
+          "cache_write_5m": 25,
+          "cache_write_1h": 50
+        }
+      ],
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "verified": "2026-12-12",
+      "status": "ga",
+      "note": "Approval only (life sciences). Promotional pricing is available at least through 2026-12-31 (pricing page). Standalone FedRAMP endpoints are 10% above the global rates. The pages list no context window for it."
+    },
+    {
+      "match": "gpt-rosalind-research",
+      "provider": "openai",
+      "display": "GPT-Rosalind Research",
+      "input": 5,
+      "output": 25,
+      "cache_read": 0.5,
+      "cache_rules": {
+        "cache_write_5m": 1.0,
+        "cache_write_1h": 1.0
+      },
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "verified": "2026-12-12",
+      "status": "ga",
+      "note": "Approval only (life sciences). The pricing page lists no cache write price, so writes bill as input. The pages list no context window for it and no long-context band."
+    },
+    {
+      "match": "gpt-rosalind-discovery",
+      "provider": "openai",
+      "display": "GPT-Rosalind Discovery",
+      "input": 5,
+      "output": 25,
+      "cache_read": 0.5,
+      "cache_rules": {
+        "cache_write_5m": 1.0,
+        "cache_write_1h": 1.0
+      },
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "verified": "2026-12-12",
+      "status": "ga",
+      "note": "Approval only (life sciences). The pricing page lists no cache write price, so writes bill as input. The pages list no context window for it and no long-context band."
+    },
+    {
+      "match": "gpt-6.2-astra-law",
+      "provider": "openai",
+      "display": "GPT-6.2 Astra for Law",
+      "input": 8,
+      "output": 40,
       "cache_read": 0.4,
-      "cache_write_5m": 5,
+      "cache_write_5m": 10,
+      "cache_write_1h": 20,
+      "bands": [
+        {
+          "min_input_tokens": 272001,
+          "input": 16,
+          "output": 60,
+          "cache_read": 0.8,
+          "cache_write_5m": 20,
+          "cache_write_1h": 40
+        }
+      ],
+      "context_window": 922000,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "verified": "2026-12-12",
+      "status": "ga",
+      "note": "Legal model configuration. Promotional pricing is available at least through 2026-12-31 (pricing page). Context window taken from the base model row: this configuration has no model page."
+    },
+    {
+      "match": "gpt-6-astra-law",
+      "provider": "openai",
+      "display": "GPT-6 Astra for Law",
+      "input": 10,
+      "output": 50,
+      "cache_read": 1,
+      "bands": [
+        {
+          "min_input_tokens": 272001,
+          "input": 20,
+          "output": 75,
+          "cache_read": 2
+        }
+      ],
+      "cache_rules": {
+        "cache_write_5m": 1.0,
+        "cache_write_1h": 1.0
+      },
+      "context_window": 922000,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "verified": "2026-12-12",
+      "status": "ga",
+      "note": "Legal model configuration. Promotional pricing is available at least through 2026-12-31 (pricing page). The pricing page lists no cache write price, so writes bill as input. Context window taken from the base model row: this configuration has no model page."
+    },
+    {
+      "match": "gpt-6.3-astra-healthcare",
+      "provider": "openai",
+      "display": "GPT-6.3 Astra for Healthcare",
+      "input": 8,
+      "output": 40,
+      "cache_read": 0.4,
+      "cache_write_5m": 10,
+      "cache_write_1h": 20,
+      "variants": {
+        "priority": {
+          "input": 16,
+          "output": 80,
+          "cache_read": 0.8,
+          "cache_write_5m": 20,
+          "cache_write_1h": 40
+        },
+        "fast": {
+          "input": 16,
+          "output": 80,
+          "cache_read": 0.8,
+          "cache_write_5m": 20,
+          "cache_write_1h": 40
+        }
+      },
+      "bands": [
+        {
+          "min_input_tokens": 272001,
+          "input": 16,
+          "output": 60,
+          "cache_read": 0.8,
+          "cache_write_5m": 20,
+          "cache_write_1h": 40,
+          "variants": {
+            "priority": {
+              "input": 32,
+              "output": 120,
+              "cache_read": 1.6,
+              "cache_write_5m": 40,
+              "cache_write_1h": 80
+            },
+            "fast": {
+              "input": 32,
+              "output": 120,
+              "cache_read": 1.6,
+              "cache_write_5m": 40,
+              "cache_write_1h": 80
+            }
+          }
+        }
+      ],
+      "context_window": 922000,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "verified": "2026-12-12",
+      "status": "ga",
+      "note": "Healthcare model configuration. Promotional pricing is available at least through 2026-12-31 (pricing page). Fast cache write prices are not printed; they are derived (multipliers stack). Context window taken from the base model row: this configuration has no model page."
+    },
+    {
+      "match": "gpt-6.2-astra-healthcare",
+      "provider": "openai",
+      "display": "GPT-6.2 Astra for Healthcare",
+      "input": 8,
+      "output": 40,
+      "cache_read": 0.4,
+      "cache_write_5m": 10,
+      "cache_write_1h": 20,
+      "variants": {
+        "priority": {
+          "input": 16,
+          "output": 80,
+          "cache_read": 0.8,
+          "cache_write_5m": 20,
+          "cache_write_1h": 40
+        },
+        "fast": {
+          "input": 16,
+          "output": 80,
+          "cache_read": 0.8,
+          "cache_write_5m": 20,
+          "cache_write_1h": 40
+        }
+      },
+      "bands": [
+        {
+          "min_input_tokens": 272001,
+          "input": 16,
+          "output": 60,
+          "cache_read": 0.8,
+          "cache_write_5m": 20,
+          "cache_write_1h": 40,
+          "variants": {
+            "priority": {
+              "input": 32,
+              "output": 120,
+              "cache_read": 1.6,
+              "cache_write_5m": 40,
+              "cache_write_1h": 80
+            },
+            "fast": {
+              "input": 32,
+              "output": 120,
+              "cache_read": 1.6,
+              "cache_write_5m": 40,
+              "cache_write_1h": 80
+            }
+          }
+        }
+      ],
+      "context_window": 922000,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "verified": "2026-12-12",
+      "status": "ga",
+      "note": "Healthcare model configuration. Promotional pricing is available at least through 2026-12-31 (pricing page). Fast cache write prices are not printed; they are derived (multipliers stack). Context window taken from the base model row: this configuration has no model page."
+    },
+    {
+      "match": "gpt-6.2-sol-healthcare",
+      "provider": "openai",
+      "display": "GPT-6.2 Sol for Healthcare",
+      "input": 2,
+      "output": 10,
+      "cache_read": 0.1,
+      "cache_write_5m": 2.5,
       "cache_write_1h": 5,
       "variants": {
-        "flex": {
-          "input": 2,
-          "output": 10,
-          "cache_read": 0.2,
-          "cache_write_5m": 2.5,
-          "cache_write_1h": 2.5
-        },
         "priority": {
-          "input": 8,
-          "output": 40,
-          "cache_read": 0.8,
-          "cache_write_5m": 10,
+          "input": 4,
+          "output": 20,
+          "cache_read": 0.2,
+          "cache_write_5m": 5,
+          "cache_write_1h": 10
+        },
+        "fast": {
+          "input": 4,
+          "output": 20,
+          "cache_read": 0.2,
+          "cache_write_5m": 5,
           "cache_write_1h": 10
         }
       },
       "bands": [
         {
           "min_input_tokens": 272001,
-          "input": 8,
-          "output": 30,
-          "cache_read": 0.8,
-          "cache_write_5m": 10,
+          "input": 4,
+          "output": 15,
+          "cache_read": 0.2,
+          "cache_write_5m": 5,
           "cache_write_1h": 10,
           "variants": {
-            "flex": {
+            "priority": {
+              "input": 8,
+              "output": 30,
+              "cache_read": 0.4,
+              "cache_write_5m": 10,
+              "cache_write_1h": 20
+            },
+            "fast": {
+              "input": 8,
+              "output": 30,
+              "cache_read": 0.4,
+              "cache_write_5m": 10,
+              "cache_write_1h": 20
+            }
+          }
+        }
+      ],
+      "context_window": 922000,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "verified": "2026-12-12",
+      "status": "ga",
+      "note": "Healthcare model configuration. Promotional pricing is available at least through 2026-12-31 (pricing page). Fast cache write prices are not printed; they are derived (multipliers stack). Context window taken from the base model row: this configuration has no model page."
+    },
+    {
+      "match": "gpt-6-astra-healthcare",
+      "provider": "openai",
+      "display": "GPT-6 Astra for Healthcare",
+      "input": 10,
+      "output": 50,
+      "cache_read": 1,
+      "variants": {
+        "priority": {
+          "input": 20,
+          "output": 100,
+          "cache_read": 2
+        },
+        "fast": {
+          "input": 20,
+          "output": 100,
+          "cache_read": 2
+        }
+      },
+      "bands": [
+        {
+          "min_input_tokens": 272001,
+          "input": 20,
+          "output": 75,
+          "cache_read": 2,
+          "variants": {
+            "priority": {
+              "input": 40,
+              "output": 150,
+              "cache_read": 4
+            },
+            "fast": {
+              "input": 40,
+              "output": 150,
+              "cache_read": 4
+            }
+          }
+        }
+      ],
+      "cache_rules": {
+        "cache_write_5m": 1.0,
+        "cache_write_1h": 1.0
+      },
+      "context_window": 922000,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "verified": "2026-12-12",
+      "status": "ga",
+      "note": "Healthcare model configuration. Promotional pricing is available at least through 2026-12-31 (pricing page). The pricing page lists no cache write price, so writes bill as input. Context window taken from the base model row: this configuration has no model page."
+    },
+    {
+      "match": "gpt-6.1-sol-healthcare",
+      "provider": "openai",
+      "display": "GPT-6.1 Sol for Healthcare",
+      "input": 2,
+      "output": 10,
+      "cache_read": 0.1,
+      "variants": {
+        "priority": {
+          "input": 4,
+          "output": 20,
+          "cache_read": 0.2
+        },
+        "fast": {
+          "input": 4,
+          "output": 20,
+          "cache_read": 0.2
+        }
+      },
+      "bands": [
+        {
+          "min_input_tokens": 272001,
+          "input": 4,
+          "output": 15,
+          "cache_read": 0.2,
+          "variants": {
+            "priority": {
+              "input": 8,
+              "output": 30,
+              "cache_read": 0.4
+            },
+            "fast": {
+              "input": 8,
+              "output": 30,
+              "cache_read": 0.4
+            }
+          }
+        }
+      ],
+      "cache_rules": {
+        "cache_write_5m": 1.0,
+        "cache_write_1h": 1.0
+      },
+      "context_window": 922000,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "verified": "2026-12-12",
+      "status": "ga",
+      "note": "Healthcare model configuration. Promotional pricing is available at least through 2026-12-31 (pricing page). The pricing page lists no cache write price, so writes bill as input. Context window taken from the base model row: this configuration has no model page."
+    },
+    {
+      "match": "gpt-6.1-terra-healthcare",
+      "provider": "openai",
+      "display": "GPT-6.1 Terra for Healthcare",
+      "input": 1,
+      "output": 5,
+      "cache_read": 0.05,
+      "cache_write_5m": 1.25,
+      "cache_write_1h": 2.5,
+      "variants": {
+        "priority": {
+          "input": 2,
+          "output": 10,
+          "cache_read": 0.1,
+          "cache_write_5m": 2.5,
+          "cache_write_1h": 5
+        },
+        "fast": {
+          "input": 2,
+          "output": 10,
+          "cache_read": 0.1,
+          "cache_write_5m": 2.5,
+          "cache_write_1h": 5
+        }
+      },
+      "bands": [
+        {
+          "min_input_tokens": 272001,
+          "input": 2,
+          "output": 7.5,
+          "cache_read": 0.1,
+          "cache_write_5m": 2.5,
+          "cache_write_1h": 5,
+          "variants": {
+            "priority": {
               "input": 4,
               "output": 15,
-              "cache_read": 0.4,
+              "cache_read": 0.2,
               "cache_write_5m": 5,
-              "cache_write_1h": 5
+              "cache_write_1h": 10
+            },
+            "fast": {
+              "input": 4,
+              "output": 15,
+              "cache_read": 0.2,
+              "cache_write_5m": 5,
+              "cache_write_1h": 10
+            }
+          }
+        }
+      ],
+      "context_window": 922000,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "verified": "2026-12-12",
+      "status": "ga",
+      "note": "Healthcare model configuration. Promotional pricing is available at least through 2026-12-31 (pricing page). Fast cache write prices are not printed; they are derived (multipliers stack). Context window taken from the base model row: this configuration has no model page."
+    },
+    {
+      "match": "gpt-6-luna-healthcare",
+      "provider": "openai",
+      "display": "GPT-6 Luna for Healthcare",
+      "input": 0.1,
+      "output": 0.5,
+      "cache_read": 0.01,
+      "cache_write_5m": 0.125,
+      "cache_write_1h": 0.25,
+      "variants": {
+        "priority": {
+          "input": 0.2,
+          "output": 1,
+          "cache_read": 0.02,
+          "cache_write_5m": 0.25,
+          "cache_write_1h": 0.5
+        },
+        "fast": {
+          "input": 0.2,
+          "output": 1,
+          "cache_read": 0.02,
+          "cache_write_5m": 0.25,
+          "cache_write_1h": 0.5
+        }
+      },
+      "bands": [
+        {
+          "min_input_tokens": 272001,
+          "input": 0.2,
+          "output": 0.75,
+          "cache_read": 0.02,
+          "cache_write_5m": 0.25,
+          "cache_write_1h": 0.5,
+          "variants": {
+            "priority": {
+              "input": 0.4,
+              "output": 1.5,
+              "cache_read": 0.04,
+              "cache_write_5m": 0.5,
+              "cache_write_1h": 1
+            },
+            "fast": {
+              "input": 0.4,
+              "output": 1.5,
+              "cache_read": 0.04,
+              "cache_write_5m": 0.5,
+              "cache_write_1h": 1
+            }
+          }
+        }
+      ],
+      "context_window": 922000,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "verified": "2026-12-12",
+      "status": "ga",
+      "note": "Healthcare model configuration. Promotional pricing is available at least through 2026-12-31 (pricing page). Fast cache write prices are not printed; they are derived (multipliers stack). Context window taken from the base model row: this configuration has no model page."
+    },
+    {
+      "match": "gpt-5.6-sol",
+      "provider": "openai",
+      "display": "GPT-5.6 Sol",
+      "input": 5,
+      "output": 30,
+      "cache_read": 0.5,
+      "cache_write_5m": 6.25,
+      "cache_write_1h": 12.5,
+      "variants": {
+        "flex": {
+          "input": 2.5,
+          "output": 15,
+          "cache_read": 0.25,
+          "cache_write_5m": 3.125,
+          "cache_write_1h": 6.25
+        },
+        "priority": {
+          "input": 10,
+          "output": 60,
+          "cache_read": 1,
+          "cache_write_5m": 12.5,
+          "cache_write_1h": 25
+        },
+        "fast": {
+          "input": 10,
+          "output": 60,
+          "cache_read": 1,
+          "cache_write_5m": 12.5,
+          "cache_write_1h": 25
+        }
+      },
+      "bands": [
+        {
+          "min_input_tokens": 272001,
+          "input": 10,
+          "output": 45,
+          "cache_read": 1,
+          "cache_write_5m": 12.5,
+          "cache_write_1h": 25,
+          "variants": {
+            "flex": {
+              "input": 5,
+              "output": 22.5,
+              "cache_read": 0.5,
+              "cache_write_5m": 6.25,
+              "cache_write_1h": 12.5
             },
             "priority": {
-              "input": 16,
-              "output": 60,
-              "cache_read": 1.6,
-              "cache_write_5m": 20,
-              "cache_write_1h": 20
+              "input": 20,
+              "output": 90,
+              "cache_read": 2,
+              "cache_write_5m": 25,
+              "cache_write_1h": 50
+            },
+            "fast": {
+              "input": 20,
+              "output": 90,
+              "cache_read": 2,
+              "cache_write_5m": 25,
+              "cache_write_1h": 50
             }
           }
         }
@@ -975,13 +1919,78 @@
           "bands": [],
           "cache_write_5m": null,
           "cache_write_1h": null
+        },
+        {
+          "from": "2026-08-21",
+          "until": "2026-12-01",
+          "input": 4,
+          "output": 20,
+          "cache_read": 0.4,
+          "cache_write_5m": 5,
+          "cache_write_1h": 5,
+          "variants": {
+            "flex": {
+              "input": 2,
+              "output": 10,
+              "cache_read": 0.2,
+              "cache_write_5m": 2.5,
+              "cache_write_1h": 2.5
+            },
+            "priority": {
+              "input": 8,
+              "output": 40,
+              "cache_read": 0.8,
+              "cache_write_5m": 10,
+              "cache_write_1h": 10
+            },
+            "fast": {
+              "input": 8,
+              "output": 40,
+              "cache_read": 0.8,
+              "cache_write_5m": 10,
+              "cache_write_1h": 10
+            }
+          },
+          "bands": [
+            {
+              "min_input_tokens": 272001,
+              "input": 8,
+              "output": 30,
+              "cache_read": 0.8,
+              "cache_write_5m": 10,
+              "cache_write_1h": 10,
+              "variants": {
+                "flex": {
+                  "input": 4,
+                  "output": 15,
+                  "cache_read": 0.4,
+                  "cache_write_5m": 5,
+                  "cache_write_1h": 5
+                },
+                "priority": {
+                  "input": 16,
+                  "output": 60,
+                  "cache_read": 1.6,
+                  "cache_write_5m": 20,
+                  "cache_write_1h": 20
+                },
+                "fast": {
+                  "input": 16,
+                  "output": 60,
+                  "cache_read": 1.6,
+                  "cache_write_5m": 20,
+                  "cache_write_1h": 20
+                }
+              }
+            }
+          ]
         }
       ],
       "context_window": 922000,
       "source": "https://developers.openai.com/api/docs/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga",
-      "note": "Promotional $4/$20 from 2026-08-21, available at least through 2026-11-21 (pricing page + model page); post-promo rate unannounced. Pre-cut $5/$30, cached $0.50 per OpenAI developer-community announcement. Pre-cut period carries only the announced base input/output/cached-input prices (cache writes derived from the row's 1.25x ratio); pre-cut tier and long-context tables were never published, so inside the period flex/priority events fall back to the standard price (tier_unpriced) and there is no >272K band."
+      "note": "Price $5/$30 (cached $0.50, 30 minute write $6.25) from 2026-12-01, as the pricing page shows on 2026-12-12; the promotional $4/$20 ran from 2026-08-21 to 2026-11-30 (period below; the end date is the one the rate refresh brief settled, the pages read today state only the current price). Pre-cut $5/$30 from 2026-07-09 to 2026-08-21 per OpenAI developer-community announcement; that period carries only base, output and cached-input prices (writes derived from the row's 1.25x ratio), and its tier and long-context tables were never published, so inside it flex/priority events fall back to the standard price (tier_unpriced) and there is no >272K band. The promotional period keeps the earlier tiers and band."
     },
     {
       "match": "gpt-5.6-terra",
@@ -991,21 +2000,28 @@
       "output": 12,
       "cache_read": 0.2,
       "cache_write_5m": 2.5,
-      "cache_write_1h": 2.5,
+      "cache_write_1h": 5,
       "variants": {
         "flex": {
           "input": 1,
           "output": 6,
           "cache_read": 0.1,
           "cache_write_5m": 1.25,
-          "cache_write_1h": 1.25
+          "cache_write_1h": 2.5
         },
         "priority": {
           "input": 4,
           "output": 24,
           "cache_read": 0.4,
           "cache_write_5m": 5,
-          "cache_write_1h": 5
+          "cache_write_1h": 10
+        },
+        "fast": {
+          "input": 4,
+          "output": 24,
+          "cache_read": 0.4,
+          "cache_write_5m": 5,
+          "cache_write_1h": 10
         }
       },
       "bands": [
@@ -1015,21 +2031,28 @@
           "output": 18,
           "cache_read": 0.4,
           "cache_write_5m": 5,
-          "cache_write_1h": 5,
+          "cache_write_1h": 10,
           "variants": {
             "flex": {
               "input": 2,
               "output": 9,
               "cache_read": 0.2,
               "cache_write_5m": 2.5,
-              "cache_write_1h": 2.5
+              "cache_write_1h": 5
             },
             "priority": {
               "input": 8,
               "output": 36,
               "cache_read": 0.8,
               "cache_write_5m": 10,
-              "cache_write_1h": 10
+              "cache_write_1h": 20
+            },
+            "fast": {
+              "input": 8,
+              "output": 36,
+              "cache_read": 0.8,
+              "cache_write_5m": 10,
+              "cache_write_1h": 20
             }
           }
         }
@@ -1049,7 +2072,7 @@
       ],
       "context_window": 922000,
       "source": "https://developers.openai.com/api/docs/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga",
       "note": "Cut 20% on 2026-07-30 (was $2.50/$15, cached $0.25 per OpenAI developer-community announcement). Pre-cut period carries only the announced base input/output/cached-input prices (cache writes derived from the row's 1.25x ratio); pre-cut tier and long-context tables were never published, so inside the period flex/priority events fall back to the standard price (tier_unpriced) and there is no >272K band."
     },
@@ -1061,21 +2084,28 @@
       "output": 1.2,
       "cache_read": 0.02,
       "cache_write_5m": 0.25,
-      "cache_write_1h": 0.25,
+      "cache_write_1h": 0.5,
       "variants": {
         "flex": {
           "input": 0.1,
           "output": 0.6,
           "cache_read": 0.01,
           "cache_write_5m": 0.125,
-          "cache_write_1h": 0.125
+          "cache_write_1h": 0.25
         },
         "priority": {
           "input": 0.4,
           "output": 2.4,
           "cache_read": 0.04,
           "cache_write_5m": 0.5,
-          "cache_write_1h": 0.5
+          "cache_write_1h": 1
+        },
+        "fast": {
+          "input": 0.4,
+          "output": 2.4,
+          "cache_read": 0.04,
+          "cache_write_5m": 0.5,
+          "cache_write_1h": 1
         }
       },
       "bands": [
@@ -1085,21 +2115,28 @@
           "output": 1.8,
           "cache_read": 0.04,
           "cache_write_5m": 0.5,
-          "cache_write_1h": 0.5,
+          "cache_write_1h": 1,
           "variants": {
             "flex": {
               "input": 0.2,
               "output": 0.9,
               "cache_read": 0.02,
               "cache_write_5m": 0.25,
-              "cache_write_1h": 0.25
+              "cache_write_1h": 0.5
             },
             "priority": {
               "input": 0.8,
               "output": 3.6,
               "cache_read": 0.08,
               "cache_write_5m": 1.0,
-              "cache_write_1h": 1.0
+              "cache_write_1h": 2
+            },
+            "fast": {
+              "input": 0.8,
+              "output": 3.6,
+              "cache_read": 0.08,
+              "cache_write_5m": 1.0,
+              "cache_write_1h": 2
             }
           }
         }
@@ -1119,7 +2156,7 @@
       ],
       "context_window": 922000,
       "source": "https://developers.openai.com/api/docs/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga",
       "note": "Cut 80% on 2026-07-30 (was $1.00/$6.00, cached $0.10 per OpenAI developer-community announcement). Pre-cut period carries only the announced base input/output/cached-input prices (cache writes derived from the row's 1.25x ratio); pre-cut tier and long-context tables were never published, so inside the period flex/priority events fall back to the standard price (tier_unpriced) and there is no >272K band."
     },
@@ -1127,49 +2164,63 @@
       "match": "gpt-5.6",
       "provider": "openai",
       "display": "GPT-5.6",
-      "input": 4,
-      "output": 20,
-      "cache_read": 0.4,
-      "cache_write_5m": 5,
-      "cache_write_1h": 5,
+      "input": 5,
+      "output": 30,
+      "cache_read": 0.5,
+      "cache_write_5m": 6.25,
+      "cache_write_1h": 12.5,
       "variants": {
         "flex": {
-          "input": 2,
-          "output": 10,
-          "cache_read": 0.2,
-          "cache_write_5m": 2.5,
-          "cache_write_1h": 2.5
+          "input": 2.5,
+          "output": 15,
+          "cache_read": 0.25,
+          "cache_write_5m": 3.125,
+          "cache_write_1h": 6.25
         },
         "priority": {
-          "input": 8,
-          "output": 40,
-          "cache_read": 0.8,
-          "cache_write_5m": 10,
-          "cache_write_1h": 10
+          "input": 10,
+          "output": 60,
+          "cache_read": 1,
+          "cache_write_5m": 12.5,
+          "cache_write_1h": 25
+        },
+        "fast": {
+          "input": 10,
+          "output": 60,
+          "cache_read": 1,
+          "cache_write_5m": 12.5,
+          "cache_write_1h": 25
         }
       },
       "bands": [
         {
           "min_input_tokens": 272001,
-          "input": 8,
-          "output": 30,
-          "cache_read": 0.8,
-          "cache_write_5m": 10,
-          "cache_write_1h": 10,
+          "input": 10,
+          "output": 45,
+          "cache_read": 1,
+          "cache_write_5m": 12.5,
+          "cache_write_1h": 25,
           "variants": {
             "flex": {
-              "input": 4,
-              "output": 15,
-              "cache_read": 0.4,
-              "cache_write_5m": 5,
-              "cache_write_1h": 5
+              "input": 5,
+              "output": 22.5,
+              "cache_read": 0.5,
+              "cache_write_5m": 6.25,
+              "cache_write_1h": 12.5
             },
             "priority": {
-              "input": 16,
-              "output": 60,
-              "cache_read": 1.6,
-              "cache_write_5m": 20,
-              "cache_write_1h": 20
+              "input": 20,
+              "output": 90,
+              "cache_read": 2,
+              "cache_write_5m": 25,
+              "cache_write_1h": 50
+            },
+            "fast": {
+              "input": 20,
+              "output": 90,
+              "cache_read": 2,
+              "cache_write_5m": 25,
+              "cache_write_1h": 50
             }
           }
         }
@@ -1185,13 +2236,78 @@
           "bands": [],
           "cache_write_5m": null,
           "cache_write_1h": null
+        },
+        {
+          "from": "2026-08-21",
+          "until": "2026-12-01",
+          "input": 4,
+          "output": 20,
+          "cache_read": 0.4,
+          "cache_write_5m": 5,
+          "cache_write_1h": 5,
+          "variants": {
+            "flex": {
+              "input": 2,
+              "output": 10,
+              "cache_read": 0.2,
+              "cache_write_5m": 2.5,
+              "cache_write_1h": 2.5
+            },
+            "priority": {
+              "input": 8,
+              "output": 40,
+              "cache_read": 0.8,
+              "cache_write_5m": 10,
+              "cache_write_1h": 10
+            },
+            "fast": {
+              "input": 8,
+              "output": 40,
+              "cache_read": 0.8,
+              "cache_write_5m": 10,
+              "cache_write_1h": 10
+            }
+          },
+          "bands": [
+            {
+              "min_input_tokens": 272001,
+              "input": 8,
+              "output": 30,
+              "cache_read": 0.8,
+              "cache_write_5m": 10,
+              "cache_write_1h": 10,
+              "variants": {
+                "flex": {
+                  "input": 4,
+                  "output": 15,
+                  "cache_read": 0.4,
+                  "cache_write_5m": 5,
+                  "cache_write_1h": 5
+                },
+                "priority": {
+                  "input": 16,
+                  "output": 60,
+                  "cache_read": 1.6,
+                  "cache_write_5m": 20,
+                  "cache_write_1h": 20
+                },
+                "fast": {
+                  "input": 16,
+                  "output": 60,
+                  "cache_read": 1.6,
+                  "cache_write_5m": 20,
+                  "cache_write_1h": 20
+                }
+              }
+            }
+          ]
         }
       ],
       "context_window": 922000,
       "source": "https://developers.openai.com/api/docs/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga",
-      "note": "Alias: gpt-5.6 routes to GPT-5.6 Sol (model page); follows Sol's price, periods, bands and variants. Promotional $4/$20 from 2026-08-21, available at least through 2026-11-21 (pricing page + model page); post-promo rate unannounced. Pre-cut $5/$30, cached $0.50 per OpenAI developer-community announcement. Pre-cut period carries only the announced base input/output/cached-input prices (cache writes derived from the row's 1.25x ratio); pre-cut tier and long-context tables were never published, so inside the period flex/priority events fall back to the standard price (tier_unpriced) and there is no >272K band."
+      "note": "Alias: gpt-5.6 routes to GPT-5.6 Sol (model page); follows Sol's price, periods, bands and variants. Price $5/$30 (cached $0.50, 30 minute write $6.25) from 2026-12-01, as the pricing page shows on 2026-12-12; the promotional $4/$20 ran from 2026-08-21 to 2026-11-30 (period below; the end date is the one the rate refresh brief settled, the pages read today state only the current price). Pre-cut $5/$30 from 2026-07-09 to 2026-08-21 per OpenAI developer-community announcement; that period carries only base, output and cached-input prices (writes derived from the row's 1.25x ratio), and its tier and long-context tables were never published, so inside it flex/priority events fall back to the standard price (tier_unpriced) and there is no >272K band. The promotional period keeps the earlier tiers and band."
     },
     {
       "match": "chat-latest",
@@ -1206,7 +2322,7 @@
       },
       "context_window": 272000,
       "source": "https://developers.openai.com/api/docs/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga",
       "note": "Rolling alias: points to the latest Instant model used in ChatGPT; snapshot changes regularly. Context 400,000 / max input 272,000 (model page). No cache-write price: writes bill as ordinary input."
     },
@@ -1242,7 +2358,7 @@
       },
       "context_window": 1050000,
       "source": "https://developers.openai.com/api/docs/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga",
       "note": "Model page: no cached-input discount, so cached tokens (if ever logged) bill as ordinary input. Long-context flex $30/$135 is DERIVED (2x/1.5x of flex short); the pricing page leaves it blank. Flex = batch pricing."
     },
@@ -1285,7 +2401,7 @@
       },
       "context_window": 1050000,
       "source": "https://developers.openai.com/api/docs/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga",
       "note": "No cache-write price (writes bill as ordinary input). Fast long-context price not published. Retires from ChatGPT/Codex 2026-10-14, stays on API (Codex docs). Context 1,050,000 (no separate max input stated)."
     },
@@ -1321,7 +2437,7 @@
       },
       "context_window": 1050000,
       "source": "https://developers.openai.com/api/docs/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga",
       "note": "Pricing page lists no cached input for this model -> cached tokens bill as ordinary input. Flex = batch."
     },
@@ -1364,7 +2480,7 @@
       },
       "context_window": 1050000,
       "source": "https://developers.openai.com/api/docs/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga",
       "note": "Flex cached input is printed rounded ($0.13); left null so it derives to $0.125 (0.1x). No cache-write price. Fast long-context not published."
     },
@@ -1392,7 +2508,7 @@
       },
       "context_window": 272000,
       "source": "https://developers.openai.com/api/docs/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga",
       "note": "Context 400,000 / max input 272,000 on the model page: max input used per repo convention (was 400,000)."
     },
@@ -1415,7 +2531,7 @@
       },
       "context_window": 272000,
       "source": "https://developers.openai.com/api/docs/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga",
       "note": "Context 400,000 / max input 272,000 on the model page: max input used (was 400,000)."
     },
@@ -1439,7 +2555,7 @@
       },
       "context_window": 272000,
       "source": "https://developers.openai.com/api/docs/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga",
       "note": "No flex/batch row on the pricing page. Context 400,000 / max input 272,000. No cache-write price."
     },
@@ -1456,7 +2572,7 @@
       },
       "context_window": 400000,
       "source": "https://developers.openai.com/api/docs/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga",
       "note": "Cached input not listed -> bills as ordinary input. No flex row."
     },
@@ -1473,9 +2589,10 @@
       },
       "context_window": 272000,
       "source": "https://developers.openai.com/api/docs/models/gpt-5.2-codex",
-      "verified": "2026-10-01",
-      "status": "ga",
-      "note": "Not on the pricing page table; price from the model page (context 400,000 / max input 272,000). No cache-write price."
+      "verified": null,
+      "status": "retired",
+      "note": "Shut down 2026-07-23 (OpenAI deprecations page, replacement gpt-5.6-sol). No longer on the pricing page (read 2026-12-12); the price is kept from the 2026-10-01 read so history stays priced. Not on the pricing page table; price from the model page (context 400,000 / max input 272,000). No cache-write price.",
+      "retired": "2026-07-23"
     },
     {
       "match": "gpt-5.2",
@@ -1501,7 +2618,7 @@
       },
       "context_window": 400000,
       "source": "https://developers.openai.com/api/docs/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga",
       "note": "No cache-write price. Context 400,000 (no separate max input stated)."
     },
@@ -1518,9 +2635,10 @@
       },
       "context_window": 400000,
       "source": "https://developers.openai.com/api/docs/models/gpt-5.1-codex-max",
-      "verified": "2026-10-01",
-      "status": "ga",
-      "note": "Not on the pricing page table; price from the model page. No cache-write price stated."
+      "verified": null,
+      "status": "retired",
+      "note": "Shut down 2026-07-23 (OpenAI deprecations page, replacement gpt-5.6-sol). No longer on the pricing page (read 2026-12-12); the price is kept from the 2026-10-01 read so history stays priced. Not on the pricing page table; price from the model page. No cache-write price stated.",
+      "retired": "2026-07-23"
     },
     {
       "match": "gpt-5.1-codex-mini",
@@ -1535,9 +2653,10 @@
       },
       "context_window": 400000,
       "source": "https://developers.openai.com/api/docs/models/gpt-5.1-codex-mini",
-      "verified": "2026-10-01",
-      "status": "ga",
-      "note": "Not on the pricing page table; price from the model page. No cache-write price stated."
+      "verified": null,
+      "status": "retired",
+      "note": "Shut down 2026-07-23 (OpenAI deprecations page, replacement gpt-5.6-terra). No longer on the pricing page (read 2026-12-12); the price is kept from the 2026-10-01 read so history stays priced. Not on the pricing page table; price from the model page. No cache-write price stated.",
+      "retired": "2026-07-23"
     },
     {
       "match": "gpt-5.1-codex",
@@ -1552,9 +2671,10 @@
       },
       "context_window": 400000,
       "source": "https://developers.openai.com/api/docs/models/gpt-5.1-codex",
-      "verified": "2026-10-01",
-      "status": "ga",
-      "note": "Not on the pricing page table; price from the model page. No cache-write price stated."
+      "verified": null,
+      "status": "retired",
+      "note": "Shut down 2026-07-23 (OpenAI deprecations page, replacement gpt-5.6-sol). No longer on the pricing page (read 2026-12-12); the price is kept from the 2026-10-01 read so history stays priced. Not on the pricing page table; price from the model page. No cache-write price stated.",
+      "retired": "2026-07-23"
     },
     {
       "match": "gpt-5.1",
@@ -1580,7 +2700,7 @@
       },
       "context_window": 400000,
       "source": "https://developers.openai.com/api/docs/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga",
       "note": "No cache-write price."
     },
@@ -1597,9 +2717,10 @@
       },
       "context_window": 400000,
       "source": "https://developers.openai.com/api/docs/pricing",
-      "verified": "2026-10-01",
-      "status": "ga",
-      "note": "Cached input '-' on pricing page and model page -> bills as ordinary input. Batch $7.50/$60 = 0.5x (provider multiplier)."
+      "verified": null,
+      "status": "retired",
+      "note": "Shut down 2026-12-11 (OpenAI deprecations page, replacement gpt-6.2-sol (reasoning.mode: pro)). No longer on the pricing page (read 2026-12-12); the price is kept from the 2026-10-01 read so history stays priced. Cached input '-' on pricing page and model page -> bills as ordinary input. Batch $7.50/$60 = 0.5x (provider multiplier).",
+      "retired": "2026-12-11"
     },
     {
       "match": "gpt-5-codex",
@@ -1614,9 +2735,10 @@
       },
       "context_window": 272000,
       "source": "https://developers.openai.com/api/docs/models/gpt-5-codex",
-      "verified": "2026-10-01",
-      "status": "ga",
-      "note": "Not on the pricing page table; price from the model page (context 400,000 / max input 272,000). No cache-write price stated."
+      "verified": null,
+      "status": "retired",
+      "note": "Shut down 2026-07-23 (OpenAI deprecations page, replacement gpt-5.6-sol). No longer on the pricing page (read 2026-12-12); the price is kept from the 2026-10-01 read so history stays priced. Not on the pricing page table; price from the model page (context 400,000 / max input 272,000). No cache-write price stated.",
+      "retired": "2026-07-23"
     },
     {
       "match": "gpt-5-mini",
@@ -1642,8 +2764,10 @@
       },
       "context_window": 272000,
       "source": "https://developers.openai.com/api/docs/pricing",
-      "verified": "2026-10-01",
-      "status": "ga"
+      "verified": null,
+      "status": "retired",
+      "retired": "2026-12-11",
+      "note": "Shut down 2026-12-11 (OpenAI deprecations page, replacement gpt-6.1-terra). No longer on the pricing page (read 2026-12-12); the price is kept from the 2026-10-01 read so history stays priced."
     },
     {
       "match": "gpt-5-nano",
@@ -1664,8 +2788,10 @@
       },
       "context_window": 272000,
       "source": "https://developers.openai.com/api/docs/pricing",
-      "verified": "2026-10-01",
-      "status": "ga"
+      "verified": null,
+      "status": "retired",
+      "retired": "2026-12-11",
+      "note": "Shut down 2026-12-11 (OpenAI deprecations page, replacement gpt-6-luna). No longer on the pricing page (read 2026-12-12); the price is kept from the 2026-10-01 read so history stays priced."
     },
     {
       "match": "gpt-5",
@@ -1691,9 +2817,10 @@
       },
       "context_window": 272000,
       "source": "https://developers.openai.com/api/docs/pricing",
-      "verified": "2026-10-01",
-      "status": "ga",
-      "note": "Context 400,000 / max input 272,000 (model page)."
+      "verified": null,
+      "status": "retired",
+      "note": "Shut down 2026-12-11 (OpenAI deprecations page, replacement gpt-6.2-sol). No longer on the pricing page (read 2026-12-12); the price is kept from the 2026-10-01 read so history stays priced. Context 400,000 / max input 272,000 (model page).",
+      "retired": "2026-12-11"
     },
     {
       "match": "o3-pro",
@@ -1708,9 +2835,10 @@
       },
       "context_window": 200000,
       "source": "https://developers.openai.com/api/docs/pricing",
-      "verified": "2026-10-01",
-      "status": "ga",
-      "note": "Model page: no prompt caching (cached input '-')."
+      "verified": null,
+      "status": "retired",
+      "note": "Shut down 2026-12-11 (OpenAI deprecations page, replacement gpt-6.2-sol (reasoning.mode: pro)). No longer on the pricing page (read 2026-12-12); the price is kept from the 2026-10-01 read so history stays priced. Model page: no prompt caching (cached input '-').",
+      "retired": "2026-12-11"
     },
     {
       "match": "o4-mini",
@@ -1737,9 +2865,10 @@
       },
       "context_window": 200000,
       "source": "https://developers.openai.com/api/docs/pricing",
-      "verified": "2026-10-01",
-      "status": "ga",
-      "note": "Flex cached printed rounded ($0.138); derived (0.25x)."
+      "verified": null,
+      "status": "retired",
+      "note": "Shut down 2026-10-23 (OpenAI deprecations page, replacement gpt-5.6-terra). No longer on the pricing page (read 2026-12-12); the price is kept from the 2026-10-01 read so history stays priced. Flex cached printed rounded ($0.138); derived (0.25x).",
+      "retired": "2026-10-23"
     },
     {
       "match": "o3-mini",
@@ -1755,8 +2884,10 @@
       },
       "context_window": 200000,
       "source": "https://developers.openai.com/api/docs/pricing",
-      "verified": "2026-10-01",
-      "status": "ga"
+      "verified": null,
+      "status": "retired",
+      "retired": "2026-10-23",
+      "note": "Shut down 2026-10-23 (OpenAI deprecations page, replacement gpt-5.6-sol). No longer on the pricing page (read 2026-12-12); the price is kept from the 2026-10-01 read so history stays priced."
     },
     {
       "match": "o3",
@@ -1784,8 +2915,10 @@
       },
       "context_window": 200000,
       "source": "https://developers.openai.com/api/docs/pricing",
-      "verified": "2026-10-01",
-      "status": "ga"
+      "verified": null,
+      "status": "retired",
+      "retired": "2026-12-11",
+      "note": "Shut down 2026-12-11 (OpenAI deprecations page, replacement gpt-6.2-sol). No longer on the pricing page (read 2026-12-12); the price is kept from the 2026-10-01 read so history stays priced."
     },
     {
       "match": "gpt-4.1-mini",
@@ -1808,7 +2941,7 @@
       },
       "context_window": 1047576,
       "source": "https://developers.openai.com/api/docs/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga"
     },
     {
@@ -1832,8 +2965,10 @@
       },
       "context_window": 1047576,
       "source": "https://developers.openai.com/api/docs/pricing",
-      "verified": "2026-10-01",
-      "status": "ga"
+      "verified": null,
+      "status": "retired",
+      "retired": "2026-10-23",
+      "note": "Shut down 2026-10-23 (OpenAI deprecations page, replacement gpt-5.6-luna). No longer on the pricing page (read 2026-12-12); the price is kept from the 2026-10-01 read so history stays priced."
     },
     {
       "match": "gpt-4.1",
@@ -1856,7 +2991,7 @@
       },
       "context_window": 1047576,
       "source": "https://developers.openai.com/api/docs/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga"
     },
     {
@@ -1880,7 +3015,7 @@
       },
       "context_window": 128000,
       "source": "https://developers.openai.com/api/docs/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga"
     },
     {
@@ -1904,7 +3039,7 @@
       },
       "context_window": 128000,
       "source": "https://developers.openai.com/api/docs/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga"
     },
     {
