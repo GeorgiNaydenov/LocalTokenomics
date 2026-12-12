@@ -11,16 +11,21 @@ import pytest
 from ai_usage_cost import privacy
 from ai_usage_cost.aggregate import Report, build_report
 from ai_usage_cost.models import PricedEvent, TokenUsage, UsageEvent, local_day
-from ai_usage_cost.pipeline import Analysis, estimated_models, filter_events, report_of
-from ai_usage_cost.pricing import RateTable, price_event
+from ai_usage_cost.pipeline import Analysis, analyze, estimated_models, filter_events, report_of
+from ai_usage_cost.pricing import DEFAULT_RATES_PATH, RateTable, price_event
+from ai_usage_cost.sources import registry
 from conftest import (
     CLAUDE_BASIC,
     CLAUDE_TRACE,
     CLAUDE_UNKNOWN,
     CODEX_BASIC,
     CODEX_TRACE,
+    FIXTURES,
+    NO_ROOT,
     analyze_roots,
 )
+
+CODEX_TIER = FIXTURES / "codex" / "tier"
 
 TABLE = RateTable.load()
 _DEFAULT_TOKENS = object()
@@ -41,6 +46,7 @@ def priced(
     model: str = "claude-opus-5",
     session_id: str = "s1",
     project: str | None = "alpha",
+    tier: str = "standard",
     is_sidechain: bool = False,
     output: int = 1_000,
     tokens: TokenUsage | None | object = _DEFAULT_TOKENS,
@@ -59,6 +65,7 @@ def priced(
         model=model,
         session_id=session_id,
         project=project,
+        tier=tier,
         tokens=resolved_tokens,  # type: ignore[arg-type]
         is_sidechain=is_sidechain,
         title=title,
@@ -599,3 +606,42 @@ def test_every_distinct_model_id_in_the_fixtures_is_exact_or_the_pipeline_warns_
             assert model in warned, (
                 f"{model!r} is silently estimated from {rate.match!r} with no warning"
             )
+
+
+def test_tier_unpriced_tokens_count_but_stay_out_of_the_cost_total() -> None:
+    standard = priced(day="2026-10-01T10:00:00", session_id="s1", output=1_000)
+    flex = priced(day="2026-10-01T11:00:00", session_id="s2", output=2_000, tier="flex")
+    assert flex.state == "tier_unpriced"
+    assert flex.cost is None
+    both = build_report([standard, flex], client_labels={}, model_label=lambda m: m or "unknown")
+    only = build_report([standard], client_labels={}, model_label=lambda m: m or "unknown")
+    assert both.totals.cost.total == pytest.approx(only.totals.cost.total)
+    assert flex.event.tokens is not None
+    assert both.totals.tokens.total == only.totals.tokens.total + flex.event.tokens.total
+    assert {row.session_id: row.cost_state for row in both.sessions} == {
+        "s1": "priced",
+        "s2": "tier_unpriced",
+    }
+
+
+def test_tier_unpriced_warning_says_the_tokens_are_excluded(tmp_path: Path) -> None:
+    raw = json.loads(DEFAULT_RATES_PATH.read_text("utf-8"))
+    for model in raw["models"]:
+        if model["match"] == "gpt-5.6-terra":
+            model.pop("variants", None)
+            model.pop("bands", None)
+            model.pop("periods", None)
+    rates_path = tmp_path / "rates.json"
+    rates_path.write_text(json.dumps(raw), "utf-8")
+    roots = {source_id: [NO_ROOT] for source_id in registry()}
+    roots["codex"] = [CODEX_TIER]
+    analysis = analyze(
+        db_path=tmp_path / "t.db",
+        roots=roots,
+        rates_path=rates_path,
+        today=date.fromisoformat(raw["as_of"]),
+    )
+    warnings = [w for w in analysis.warnings if "tier price in rates.json" in w]
+    assert len(warnings) == 1
+    assert "excluded from the cost" in warnings[0]
+    assert "billed at the standard rate" not in warnings[0]

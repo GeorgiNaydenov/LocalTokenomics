@@ -76,6 +76,8 @@ function costNote(session: PrototypeSession): string {
       return 'A local runtime, so the provider is marked free and this counts at zero.'
     case 'unpriced':
       return 'Tokens are counted, no rate entry matches this model, so cost stays out of totals.'
+    case 'tier_unpriced':
+      return 'Tokens are counted, the vendor publishes no price for the service tier these requests ran on, so cost stays out of totals.'
     case 'unavailable':
       return 'This client logs no token counts, so cost is left blank instead of guessed.'
   }

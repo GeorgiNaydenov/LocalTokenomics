@@ -810,4 +810,3 @@ def test_a_priority_event_is_priced_at_the_priority_variant(tmp_path: Path) -> N
     assert priority is not None
     assert (standard.uncached_input, standard.output) == (pytest.approx(2.0), pytest.approx(10.0))
     assert (priority.uncached_input, priority.output) == (pytest.approx(5.0), pytest.approx(25.0))
-    assert priority.tier_unpriced is False

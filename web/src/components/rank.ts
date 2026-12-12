@@ -1,6 +1,12 @@
 import type { CostState, Provenance } from '@/api'
 
-export const STATE_RANK: Record<CostState, number> = { priced: 0, free: 1, unpriced: 2, unavailable: 3 }
+export const STATE_RANK: Record<CostState, number> = {
+  priced: 0,
+  free: 1,
+  unpriced: 2,
+  tier_unpriced: 3,
+  unavailable: 4,
+}
 
 export const PROVENANCE_RANK: Record<Provenance, number> = {
   measured: 0,

@@ -434,7 +434,10 @@ def price_event(event: UsageEvent, table: RateTable) -> tuple[CostBreakdown | No
         return CostBreakdown(), "free"
     if state != "priced" or rate is None or event.tokens is None:
         return None, state
-    return cost_of(event.tokens, rate, table.rules_of(rate), event.tier, event.timestamp), "priced"
+    breakdown = cost_of(event.tokens, rate, table.rules_of(rate), event.tier, event.timestamp)
+    if breakdown is None:
+        return None, "tier_unpriced"
+    return breakdown, "priced"
 
 
 def _utc(stamp: datetime | None) -> datetime:
@@ -498,9 +501,12 @@ def cost_of(
     rules: ProviderRules,
     tier: str = "standard",
     timestamp: datetime | None = None,
-) -> CostBreakdown:
+) -> CostBreakdown | None:
     """Price one request: period (by UTC date) -> band (by total input) -> service tier ->
-    peak window (by UTC weekday/hour) -> cache-price resolution. `timestamp` defaults to now."""
+    peak window (by UTC weekday/hour) -> cache-price resolution. `timestamp` defaults to now.
+    Returns None when the request ran on a service tier (other than standard or batch) that
+    the row publishes no price for: it was never billed at another tier's price, so none is
+    invented."""
     when = _utc(timestamp)
     price, variants, bands, peak = _period_applied(rate, when.date())
 
@@ -515,7 +521,6 @@ def cost_of(
             variants = selected.variants
 
     discount = 1.0
-    tier_unpriced = False
     if tier and tier != "standard":
         variant = variants.get(tier)
         if variant is not None:
@@ -523,7 +528,7 @@ def cost_of(
         elif tier == "batch":
             discount = rules.batch
         else:
-            tier_unpriced = True
+            return None
 
     if peak is not None and peak.covers(when):
         price = peak
@@ -558,5 +563,4 @@ def cost_of(
         output=output_cost,
         no_cache_equivalent=tokens.input_total * in_price + output_cost,
         estimated=rate.estimated,
-        tier_unpriced=tier_unpriced,
     )

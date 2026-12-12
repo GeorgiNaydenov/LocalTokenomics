@@ -249,18 +249,14 @@ def test_band_and_variant_interaction(tokens: int, tier: str, expected: float) -
 # --- tiers ------------------------------------------------------------------------------
 
 
-def test_missing_tier_falls_back_to_standard_and_is_recorded() -> None:
+def test_a_request_on_an_unpriced_tier_gets_no_cost_and_the_tier_unpriced_state() -> None:
     rates = table(row())
-    result = cost(rates, tier="priority", uncached_input=M)
-    assert result.uncached_input == pytest.approx(10.0)
-    assert result.tier_unpriced is True
-    assert cost(rates, tier="standard", uncached_input=M).tier_unpriced is False
-
-
-def test_tier_unpriced_flag_survives_summing_and_stays_out_of_the_json() -> None:
-    flagged = cost(table(row()), tier="flex", uncached_input=M)
-    assert (flagged + CostBreakdown()).tier_unpriced is True
-    assert "tier_unpriced" not in flagged.model_dump()
+    result, state = price_event(make_event("m", tier="fast", uncached_input=M), rates)
+    assert (result, state) == (None, "tier_unpriced")
+    # a tier the row does price, and the standard tier, are untouched
+    assert price_event(make_event("m", tier="standard", uncached_input=M), rates)[1] == "priced"
+    with_fast = table(row(variants={"fast": {"input": 20.0, "output": 80.0}}))
+    assert price_event(make_event("m", tier="fast", uncached_input=M), with_fast)[1] == "priced"
 
 
 def test_tier_unpriced_models_reports_one_entry_per_model_and_tier_with_volume() -> None:
@@ -284,7 +280,6 @@ def test_batch_without_an_explicit_variant_uses_the_merged_batch_multiplier() ->
     result = cost(table(row()), tier="batch", uncached_input=M, output=M)
     assert result.uncached_input == pytest.approx(4.0)  # provider batch 0.4, not the 0.5 default
     assert result.output == pytest.approx(16.0)
-    assert result.tier_unpriced is False
 
 
 def test_an_explicit_batch_variant_is_not_discounted_again() -> None:
@@ -490,6 +485,11 @@ def test_the_v1_rates_file_still_loads_and_prices_every_row_identically() -> Non
         found = rates.lookup(source["match"])
         assert found is not None and found.match_kind == "exact"
         for tier in ("standard", "fast", "batch", "flex"):
+            if tier not in ("standard", "batch") and tier not in source.get("variants", {}):
+                # the v1 arithmetic billed this at the standard price; the row never published
+                # a price for the tier, so now it gets none
+                assert price_for(rates, source["match"], tier, tokens) == (None, "tier_unpriced")
+                continue
             expected = _old_cost(raw, source, raw["providers"], tier, tokens)
             got = cost_for(rates, source["match"], tier, tokens)
             assert (
@@ -500,8 +500,10 @@ def test_the_v1_rates_file_still_loads_and_prices_every_row_identically() -> Non
             ) == pytest.approx(expected), (source["match"], tier)
 
 
-def cost_for(rates: RateTable, model: str, tier: str, tokens: TokenUsage) -> CostBreakdown:
-    result, state = price_event(
+def price_for(
+    rates: RateTable, model: str, tier: str, tokens: TokenUsage
+) -> tuple[CostBreakdown | None, str]:
+    return price_event(
         UsageEvent(
             source="s",
             client="c",
@@ -513,6 +515,10 @@ def cost_for(rates: RateTable, model: str, tier: str, tokens: TokenUsage) -> Cos
         ),
         rates,
     )
+
+
+def cost_for(rates: RateTable, model: str, tier: str, tokens: TokenUsage) -> CostBreakdown:
+    result, state = price_for(rates, model, tier, tokens)
     assert state == "priced" and result is not None
     return result
 

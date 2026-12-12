@@ -3,6 +3,15 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+### Changed
+
+- A request on a service tier with no published price is now `tier_unpriced`, not billed at
+  the standard rate. Its tokens still count, its cost is left out of every total, the warning
+  says so and the dashboard shows "Tier unpriced". First case: Claude Opus 4.8 fast mode,
+  removed by Anthropic on 2026-11-30; fast requests before that day keep the fast price.
+
 ## [0.2.0] - 2026-10-01
 
 ### Added

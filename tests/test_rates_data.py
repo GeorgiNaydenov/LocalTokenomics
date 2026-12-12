@@ -344,9 +344,17 @@ def test_gpt_5_6_sol_before_and_after_the_2026_08_21_cut() -> None:
     # (300,000 x 5 = 1.50, not the current 8/M long rate) and a flex event falls back to standard
     long = cost("gpt-5.6-sol", when="2026-08-20T12:00:00", uncached_input=300_000)
     assert long.total == pytest.approx(1.5)
-    flex = cost("gpt-5.6-sol", when="2026-08-20T12:00:00", tier="flex", uncached_input=100_000)
-    assert flex.total == pytest.approx(0.5)
-    assert flex.tier_unpriced is True
+    # (the flex tier was never published then: the request gets no price at all)
+    flex_event = UsageEvent(
+        source="claude-code",
+        client="claude-code",
+        timestamp=_when("2026-08-20T12:00:00"),
+        model="gpt-5.6-sol",
+        session_id="s1",
+        tokens=TokenUsage(uncached_input=100_000),
+        tier="flex",
+    )
+    assert price_event(flex_event, TABLE) == (None, "tier_unpriced")
     # the `gpt-5.6` alias follows Sol
     assert cost("gpt-5.6", when="2026-08-20T12:00:00", **usage).total == pytest.approx(3.5875)
 
@@ -426,3 +434,30 @@ def test_jev_output_is_free() -> None:
     breakdown = cost("jev-1.13.0", uncached_input=M, output=M)
     assert breakdown.output == 0.0
     assert breakdown.total == pytest.approx(0.042)
+
+
+@pytest.mark.parametrize(
+    ("when", "state"),
+    [("2026-11-20T12:00:00", "priced"), ("2026-12-02T12:00:00", "tier_unpriced")],
+)
+def test_opus_4_8_fast_is_priced_before_2026_11_30_and_unpriced_after(
+    when: str, state: str
+) -> None:
+    """Anthropic removed fast mode for Opus 4.8 on 2026-11-30 (release notes, 2026-10-30
+    deprecation and 2026-11-30 removal entries): a fast request after that day has no price."""
+    event = UsageEvent(
+        source="claude-code",
+        client="claude-code",
+        timestamp=_when(when),
+        model="claude-opus-4-8",
+        session_id="s1",
+        tokens=TokenUsage(uncached_input=M),
+        tier="fast",
+    )
+    breakdown, got = price_event(event, TABLE)
+    assert got == state
+    if state == "priced":
+        assert breakdown is not None
+        assert breakdown.uncached_input == pytest.approx(10.0)  # the fast variant, 10 per M
+    else:
+        assert breakdown is None
