@@ -24,7 +24,17 @@ FIXTURES = Path(__file__).parent / "fixtures"
 
 # Rows whose vendor page states no context window (the page lists price only). Left unset
 # rather than guessed; the dashboard then shows context occupancy as unavailable.
-CONTEXT_WINDOW_UNSTATED = frozenset({"glm-5.1", "glm-5", "glm-4.6"})
+CONTEXT_WINDOW_UNSTATED = frozenset(
+    {
+        "glm-5.1",
+        "glm-5",
+        "glm-4.6",
+        # OpenAI has no model page for the Rosalind rows
+        "gpt-6-rosalind",
+        "gpt-rosalind-research",
+        "gpt-rosalind-discovery",
+    }
+)
 
 # Rows with `verified: null`: the vendor no longer lists them on its pricing page, so the
 # historical price kept from the previous table could not be re-read. Retired by Anthropic.
@@ -35,6 +45,21 @@ UNVERIFIED_ROWS = frozenset(
         "claude-3-5-haiku",
         "claude-3-opus",
         "claude-3-haiku",
+        # OpenAI shut these down; the pricing page no longer lists them (deprecations page).
+        "gpt-5",
+        "gpt-5-mini",
+        "gpt-5-nano",
+        "gpt-5-pro",
+        "o3",
+        "o3-pro",
+        "o3-mini",
+        "o4-mini",
+        "gpt-4.1-nano",
+        "gpt-5-codex",
+        "gpt-5.1-codex",
+        "gpt-5.1-codex-max",
+        "gpt-5.1-codex-mini",
+        "gpt-5.2-codex",
     }
 )
 
@@ -483,6 +508,259 @@ def test_gpt_6_astra_ultrafast() -> None:
     # ultrafast 60/6/75/300: 0.05 x 60 + 0.05 x 6 + 0.05 x 75 + 0.01 x 300
     #   = 3 + 0.3 + 3.75 + 3 = 10.05
     assert cost("gpt-6-astra", tier="ultrafast", **usage).total == pytest.approx(10.05)
+
+
+# ------------------------------------- OpenAI, read from developers.openai.com on 2026-12-12
+# Prices per 1M tokens, short context (up to 272,000 input tokens), as printed on the pricing page:
+# (input, output, cached input, 30m write, 12h write). The page prints the 12h write for the
+# flagship rows and every specialized row as 2x the 30m write; None = the page lists no write.
+OPENAI_STANDARD: dict[str, tuple[float, float, float, float | None, float | None]] = {
+    "gpt-6.3-astra": (8, 40, 0.4, 10, 20),
+    "gpt-6.2-astra": (8, 40, 0.4, 10, 20),
+    "gpt-6.2-sol": (2, 10, 0.1, 2.5, 5),
+    "gpt-6.1-terra": (1, 5, 0.05, 1.25, 2.5),
+    "gpt-6-luna": (0.1, 0.5, 0.01, 0.125, 0.25),
+    "gpt-6-astra": (10, 50, 1, 12.5, 25),
+    "gpt-6.1-sol": (2, 10, 0.1, 2.5, 5),
+    "gpt-6-sol": (2, 10, 0.2, 2.5, 5),
+    "gpt-5.6-terra": (2, 12, 0.2, 2.5, 5),
+    "gpt-5.6-luna": (0.2, 1.2, 0.02, 0.25, 0.5),
+    "gpt-6-cyber": (20, 100, 2, 25, 50),
+    "gpt-5.6-cyber": (12.5, 75, 1.25, 15.625, 31.25),
+    "gpt-6-rosalind": (10, 50, 1, 12.5, 25),
+    "gpt-rosalind-research": (5, 25, 0.5, None, None),
+    "gpt-rosalind-discovery": (5, 25, 0.5, None, None),
+    "gpt-6.2-astra-law": (8, 40, 0.4, 10, 20),
+    "gpt-6-astra-law": (10, 50, 1, None, None),
+    "gpt-6.3-astra-healthcare": (8, 40, 0.4, 10, 20),
+    "gpt-6.2-astra-healthcare": (8, 40, 0.4, 10, 20),
+    "gpt-6.2-sol-healthcare": (2, 10, 0.1, 2.5, 5),
+    "gpt-6-astra-healthcare": (10, 50, 1, None, None),
+    "gpt-6.1-sol-healthcare": (2, 10, 0.1, None, None),
+    "gpt-6.1-terra-healthcare": (1, 5, 0.05, 1.25, 2.5),
+    "gpt-6-luna-healthcare": (0.1, 0.5, 0.01, 0.125, 0.25),
+}
+# Fast mode (the page renamed Priority processing on 2026-07-30): input, output, cached input.
+OPENAI_FAST: dict[str, tuple[float, float, float]] = {
+    "gpt-6.3-astra": (16, 80, 0.8),
+    "gpt-6.2-astra": (16, 80, 0.8),
+    "gpt-6.2-sol": (4, 20, 0.2),
+    "gpt-6.1-terra": (2, 10, 0.1),
+    "gpt-6-luna": (0.2, 1, 0.02),
+    "gpt-6-astra": (20, 100, 2),
+    "gpt-6.1-sol": (4, 20, 0.2),
+    "gpt-6-sol": (4, 20, 0.4),
+    "gpt-5.6-terra": (4, 24, 0.4),
+    "gpt-5.6-luna": (0.4, 2.4, 0.04),
+    "gpt-6.3-astra-healthcare": (16, 80, 0.8),
+    "gpt-6.2-astra-healthcare": (16, 80, 0.8),
+    "gpt-6.2-sol-healthcare": (4, 20, 0.2),
+    "gpt-6-astra-healthcare": (20, 100, 2),
+    "gpt-6.1-sol-healthcare": (4, 20, 0.2),
+    "gpt-6.1-terra-healthcare": (2, 10, 0.1),
+    "gpt-6-luna-healthcare": (0.2, 1, 0.02),
+}
+# Batch halves every Standard price on the page; Flex is not offered on these three rows.
+OPENAI_BATCH_ONLY = ("gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol")
+# Long context (over 272,000 input tokens): the page prints these for the specialized rows;
+# the flagship rows follow the same rule, 2x input, cached input and writes and 1.5x output.
+OPENAI_LONG_PRINTED: dict[str, tuple[float, float, float]] = {
+    "gpt-6-cyber": (40, 150, 4),
+    "gpt-6-rosalind": (20, 75, 2),
+    "gpt-6.2-astra-law": (16, 60, 0.8),
+    "gpt-6-astra-law": (20, 75, 2),
+    "gpt-6.3-astra-healthcare": (16, 60, 0.8),
+    "gpt-6.2-astra-healthcare": (16, 60, 0.8),
+    "gpt-6.2-sol-healthcare": (4, 15, 0.2),
+    "gpt-6-astra-healthcare": (20, 75, 2),
+    "gpt-6.1-sol-healthcare": (4, 15, 0.2),
+    "gpt-6.1-terra-healthcare": (2, 7.5, 0.1),
+    "gpt-6-luna-healthcare": (0.2, 0.75, 0.02),
+}
+OPENAI_LONG_BY_RULE = (
+    "gpt-6.3-astra",
+    "gpt-6.2-astra",
+    "gpt-6.2-sol",
+    "gpt-6.1-terra",
+    "gpt-6-luna",
+)
+# Shut down on the date OpenAI's deprecations page gives; the row keeps its price history.
+OPENAI_RETIRED: dict[str, tuple[str, float]] = {
+    "gpt-5": ("2026-12-11", 1.25),
+    "gpt-5-mini": ("2026-12-11", 0.25),
+    "gpt-5-nano": ("2026-12-11", 0.05),
+    "gpt-5-pro": ("2026-12-11", 15),
+    "o3": ("2026-12-11", 2),
+    "o3-pro": ("2026-12-11", 20),
+    "o3-mini": ("2026-10-23", 1.1),
+    "o4-mini": ("2026-10-23", 1.1),
+    "gpt-4.1-nano": ("2026-10-23", 0.1),
+    "gpt-5-codex": ("2026-07-23", 1.25),
+    "gpt-5.1-codex": ("2026-07-23", 1.25),
+    "gpt-5.1-codex-max": ("2026-07-23", 1.25),
+    "gpt-5.1-codex-mini": ("2026-07-23", 0.25),
+    "gpt-5.2-codex": ("2026-07-23", 1.75),
+}
+OPENAI_READ_ON = "2026-12-12"
+PAGE_DAY = "2026-12-12T12:00:00"
+
+
+def _per_million(model: str, tier: str, field: str, when: str = PAGE_DAY) -> float:
+    """USD per 1M tokens of one token kind, priced as a 100,000 token request (short context)."""
+    tokens = 100_000
+    return cost(model, when, tier, **{field: tokens}).total * M / tokens
+
+
+@pytest.mark.parametrize("model", sorted(OPENAI_STANDARD))
+def test_openai_standard_prices_match_the_page(model: str) -> None:
+    found = TABLE.lookup(model)
+    assert found is not None and found.match_kind == "exact", model
+    price_in, price_out, cached, write_30m, write_12h = OPENAI_STANDARD[model]
+    assert _per_million(model, "standard", "uncached_input") == pytest.approx(price_in)
+    assert _per_million(model, "standard", "output") == pytest.approx(price_out)
+    assert _per_million(model, "standard", "cache_read") == pytest.approx(cached)
+    if write_30m is not None:
+        assert _per_million(model, "standard", "cache_write_5m") == pytest.approx(write_30m)
+        assert _per_million(model, "standard", "cache_write_1h") == pytest.approx(write_12h)
+
+
+@pytest.mark.parametrize("model", sorted(OPENAI_FAST))
+def test_openai_fast_prices_match_the_page(model: str) -> None:
+    price_in, price_out, cached = OPENAI_FAST[model]
+    # Codex logs write the request tier `priority`; the page renamed it Fast: both price alike.
+    for tier in ("fast", "priority"):
+        assert _per_million(model, tier, "uncached_input") == pytest.approx(price_in), tier
+        assert _per_million(model, tier, "output") == pytest.approx(price_out), tier
+        assert _per_million(model, tier, "cache_read") == pytest.approx(cached), tier
+
+
+@pytest.mark.parametrize("model", sorted(OPENAI_STANDARD))
+def test_openai_batch_halves_every_standard_price(model: str) -> None:
+    standard = OPENAI_STANDARD[model]
+    assert _per_million(model, "batch", "uncached_input") == pytest.approx(standard[0] / 2)
+    assert _per_million(model, "batch", "output") == pytest.approx(standard[1] / 2)
+    assert _per_million(model, "batch", "cache_read") == pytest.approx(standard[2] / 2)
+
+
+@pytest.mark.parametrize("model", ["gpt-5.6-sol", "gpt-6.1-terra", "gpt-6-luna", "gpt-6-sol"])
+def test_openai_flex_rows_charge_the_batch_price(model: str) -> None:
+    standard = TABLE.lookup(model)
+    assert standard is not None
+    flex_in = _per_million(model, "flex", "uncached_input")
+    assert flex_in == pytest.approx(_per_million(model, "batch", "uncached_input"))
+
+
+@pytest.mark.parametrize("model", OPENAI_BATCH_ONLY)
+def test_openai_batch_only_rows_have_no_flex_price(model: str) -> None:
+    event = UsageEvent(
+        source="codex",
+        client="codex",
+        timestamp=_when(PAGE_DAY),
+        model=model,
+        session_id="s1",
+        tokens=TokenUsage(uncached_input=1000),
+        tier="flex",
+    )
+    assert price_event(event, TABLE) == (None, "tier_unpriced")
+
+
+def test_gpt_6_2_sol_long_context_band() -> None:
+    # 272,000 input tokens is short (2 per M); 272,001 bills the WHOLE request at the band:
+    # 2x input, 1.5x output, 2x cached input and cache writes.
+    assert cost("gpt-6.2-sol", PAGE_DAY, uncached_input=272_000).total == pytest.approx(0.544)
+    assert cost("gpt-6.2-sol", PAGE_DAY, uncached_input=272_001).total == pytest.approx(1.088004)
+    # one request, input_total 300,000: 0.2M x 4 + 0.1M read x 0.20 + 0.01M out x 15
+    long = cost("gpt-6.2-sol", PAGE_DAY, uncached_input=200_000, cache_read=100_000, output=10_000)
+    assert long.total == pytest.approx(0.2 * 4 + 0.1 * 0.2 + 0.01 * 15)
+    write = cost("gpt-6.2-sol", PAGE_DAY, cache_write_5m=150_000, cache_write_1h=150_000)
+    assert write.total == pytest.approx(0.15 * 5 + 0.15 * 10)
+
+
+@pytest.mark.parametrize("model", OPENAI_LONG_BY_RULE)
+def test_openai_flagship_long_context_follows_the_two_and_one_and_a_half_rule(model: str) -> None:
+    price_in, price_out, cached, _, _ = OPENAI_STANDARD[model]
+    long_in = cost(model, PAGE_DAY, uncached_input=272_001).total * M / 272_001
+    assert long_in == pytest.approx(2 * price_in)
+    both = cost(model, PAGE_DAY, uncached_input=272_001, output=100_000)
+    assert (both.total - both.uncached_input) * M / 100_000 == pytest.approx(1.5 * price_out)
+    read = cost(model, PAGE_DAY, cache_read=272_001).total * M / 272_001
+    assert read == pytest.approx(2 * cached)
+
+
+@pytest.mark.parametrize("model", sorted(OPENAI_LONG_PRINTED))
+def test_openai_specialized_long_context_prices_match_the_page(model: str) -> None:
+    long_in, long_out, long_cached = OPENAI_LONG_PRINTED[model]
+    assert cost(model, PAGE_DAY, uncached_input=272_001).total * M / 272_001 == (
+        pytest.approx(long_in)
+    )
+    both = cost(model, PAGE_DAY, uncached_input=272_001, output=100_000)
+    assert (both.total - both.uncached_input) * M / 100_000 == pytest.approx(long_out)
+    assert cost(model, PAGE_DAY, cache_read=272_001).total * M / 272_001 == (
+        pytest.approx(long_cached)
+    )
+
+
+def test_gpt_5_6_sol_promotion_ends_2026_11_30() -> None:
+    usage = {
+        "uncached_input": 50_000,
+        "cache_read": 50_000,
+        "cache_write_5m": 50_000,
+        "output": 100_000,
+    }
+    # to 2026-11-30 inclusive: 4 in, 0.40 read, 5 write, 20 out
+    #   0.05 x 4 + 0.05 x 0.40 + 0.05 x 5 + 0.1 x 20 = 0.2 + 0.02 + 0.25 + 2.0 = 2.47
+    assert cost("gpt-5.6-sol", "2026-11-20T12:00:00", **usage).total == pytest.approx(2.47)
+    assert cost("gpt-5.6-sol", "2026-11-30T23:59:59", **usage).total == pytest.approx(2.47)
+    # from 2026-12-01: 5 in, 0.50 read, 6.25 write, 30 out
+    #   0.05 x 5 + 0.05 x 0.5 + 0.05 x 6.25 + 0.1 x 30 = 0.25 + 0.025 + 0.3125 + 3.0 = 3.5875
+    assert cost("gpt-5.6-sol", "2026-12-01T00:00:00", **usage).total == pytest.approx(3.5875)
+    assert cost("gpt-5.6-sol", "2026-12-05T12:00:00", **usage).total == pytest.approx(3.5875)
+    # the promotional window kept its tiers and its long context band
+    assert cost("gpt-5.6-sol", "2026-11-20T12:00:00", uncached_input=300_000).total == (
+        pytest.approx(2.4)
+    )
+    assert cost("gpt-5.6-sol", "2026-12-05T12:00:00", uncached_input=300_000).total == (
+        pytest.approx(3.0)
+    )
+    # Fast mode from 2026-12-01 is 10 in / 60 out, batch 2.5 / 15
+    assert _per_million("gpt-5.6-sol", "fast", "output", "2026-12-05T12:00:00") == (
+        pytest.approx(60)
+    )
+    assert _per_million("gpt-5.6-sol", "batch", "output", "2026-12-05T12:00:00") == (
+        pytest.approx(15)
+    )
+    # the `gpt-5.6` alias follows Sol
+    assert cost("gpt-5.6", "2026-12-05T12:00:00", **usage).total == pytest.approx(3.5875)
+
+
+@pytest.mark.parametrize("model", sorted(OPENAI_RETIRED))
+def test_gpt_5_is_retired_and_still_prices_its_history(model: str) -> None:
+    shut_down, price_in = OPENAI_RETIRED[model]
+    row = next(r for r in ROWS if r["match"] == model)
+    assert row["status"] == "retired", model
+    assert row["retired"] == shut_down, model
+    # a request dated before the shutdown is still priced from the row
+    found = TABLE.lookup(model)
+    assert found is not None and found.match_kind == "exact"
+    assert _per_million(model, "standard", "uncached_input", "2026-06-01T12:00:00") == (
+        pytest.approx(price_in)
+    )
+
+
+def test_openai_rows_cite_developers_openai_com() -> None:
+    openai = [row for row in ROWS if row["provider"] == "openai"]
+    assert len(openai) >= 40
+    for row in openai:
+        assert row["source"].split("/")[2] == "developers.openai.com", (row["match"], row["source"])
+
+
+def test_openai_rows_are_verified_the_day_they_were_read() -> None:
+    for row in (r for r in ROWS if r["provider"] == "openai"):
+        if row["status"] == "retired":
+            # off the pricing page: the old price is kept, nothing to re-read
+            assert row["verified"] is None, row["match"]
+        else:
+            assert row["verified"] == OPENAI_READ_ON, row["match"]
 
 
 def test_gemini_3_8_flash_introductory_price_ends_after_2026_12_31() -> None:
