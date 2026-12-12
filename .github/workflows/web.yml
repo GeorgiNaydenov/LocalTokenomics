@@ -2,7 +2,7 @@ name: Web
 
 on:
   push:
-    branches: [main]
+    branches: [main, development]
   pull_request:
 
 concurrency:
