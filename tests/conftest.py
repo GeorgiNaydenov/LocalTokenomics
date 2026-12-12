@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+from datetime import date
 from pathlib import Path
 
 import pytest
 
 from ai_usage_cost.pipeline import Analysis, analyze
+from ai_usage_cost.pricing import RateTable
 from ai_usage_cost.sources import registry
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -30,7 +32,11 @@ def analyze_roots(tmp_path: Path | None = None, **roots: Path) -> Analysis:
     db_path = (tmp_path or FIXTURES / ".tmp") / "test.db"
     if db_path.exists():
         db_path.unlink()
-    return analyze(db_path=db_path, roots=all_roots)
+    # Pin today to the shipped table's as_of so a fixture scan is always 0 days old and never
+    # picks up the stale rates warning as the real date moves on (that has its own tests).
+    return analyze(
+        db_path=db_path, roots=all_roots, today=date.fromisoformat(RateTable.load().as_of)
+    )
 
 
 @pytest.fixture
