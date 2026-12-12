@@ -373,7 +373,7 @@ field.
   public-holiday off-peak pricing, and web-search or other tool fees. Amazon and the older
   Claude 3 prices could not be confirmed against a vendor page.
 - A model with no published list price, such as `codex-auto-review`, is listed as unpriced
-  with a note saying why. `gemini-4` is a watchlist entry: it has no API id yet.
+  with a note saying why. Gemini 4 Carbon, Neon and Hydrogen are priced; Gemini 4 Argon is retired from 2026-12-15 and priced as Carbon.
 - Several sources here, including the Ollama app, Jan, Dyad, Copilot Chat, and
   Antigravity, log sessions but not token counts on real machines. See Cost states above.
 

@@ -6,7 +6,7 @@
     "2026-10-01: every row carries `source` (vendor page), `verified` (date the page was read; null = vendor page no longer lists the model, historical price kept), `status` and, where the vendor states it, `context_window`. Reasoning/thinking tokens are billed as output. Nothing here is fetched at runtime.",
     "2026-12-12 Anthropic (platform.claude.com pricing, models, deprecations and release notes, read this day): claude-fable-5-2 and claude-mythos-5-2 added at $8/$40 (cache read $0.20, 5m write $10, 1h write $16; fast $16/$80); claude-haiku-5-5 added at $0.10/$0.50 with a whole-request band over 100,000 prompt tokens at $0.50/$2.50 (cache read $0.05, writes $0.625 and $1); Sonnet 5.5 cache read $0.10 from 2026-10-07 (earlier history $0.20); Opus 4.8 fast removed from 2026-11-30; Sonnet 4.5 retired 2026-11-30. Fast-variant cache prices are arithmetic (stacked multipliers). No long-context premium on 4.6 and later except Haiku 5.5. claude-3-7-sonnet, 3-5-sonnet, 3-5-haiku, 3-opus and 3-haiku are retired and off the pricing page (verified null, price historical). Not modelled yet, owned by the engine milestones: inference_geo us (1.1x on every price) and web search ($10 per 1,000 searches).",
     "2026-12-12 OpenAI (developers.openai.com pricing, models and deprecations, read this day): added GPT-6.3 Astra and GPT-6.2 Astra ($8/$40), GPT-6.2 Sol ($2/$10), GPT-6.1 Terra ($1/$5), GPT-6 Cyber ($20/$100), GPT-6 Rosalind and the Rosalind research and discovery rows, and the Law and Healthcare configurations. GPT-5.6 Sol is $5/$30 from 2026-12-01 after its promotional $4/$20 (the end date is the one the rate refresh brief settled; the pages state only the current price). GPT-6.2 Astra and Sol Ultrafast is promotional until 2027-02-28 and 6x Standard from 2027-03-01 (a period on each row). >272K input bills the whole request at 2x input, cached input and cache writes and 1.5x output. Cache writes: the 30 minute write rides on cache_write_5m and the 12 hour write on cache_write_1h; the page prints the 12 hour write as 2x the 30 minute write and the rows follow that where it prints only the 30 minute figure. Rows the page lists no write for bill writes as input. Fast mode (Priority processing, renamed 2026-07-30) is stored under both priority, the tier Codex logs write, and fast. Flex = Batch rates; GPT-6.3 Astra, GPT-6.2 Astra and GPT-6.2 Sol are Batch API only and have no flex row. Shut down per the deprecations page and kept priced from their last read: gpt-5, gpt-5-mini, gpt-5-nano, gpt-5-pro, o3, o3-pro (2026-12-11), o3-mini, o4-mini, gpt-4.1-nano (2026-10-23) and the gpt-5 and gpt-5.1 and gpt-5.2 codex rows (2026-07-23). Not modelled yet, owned by the engine milestones: background completion discounts (30% for the 2 hour window, 40% for the 8 hour window), regional processing +10%, FedRAMP +10%, Private Inference (alpha) +40%, web search $10 per 1,000 calls and the container and file search fees. codex-auto-review and gpt-5.3-codex-spark are unpriced.",
-    "2026-10-01 Google (ai.google.dev pricing): Gemini 3.6, 3.7 and 3.8 Flash introductory $0.75/$0.075/$3.75 through 2026-12-31, then $1.50/$0.15/$7.50 from 2027-01-01. >200K prompts bill the whole request at the higher rate (3.1 Pro, 2.5 Pro). Gemini 4 Argon is a watchlist entry: no API id or paid access yet (announced $2/$10 intro, $4/$20 after). Not modelled: cache storage per token-hour, audio rates.",
+    "2026-12-12 Google (ai.google.dev pricing, models and deprecations pages): Gemini 4 Carbon $4/$20 (cached 0.20), Neon $3/$15 (0.15), Hydrogen $1.50/$7.50 (0.075); batch and flex at half, priority at 1.8x; no long context band. Gemini 3.6 and 3.8 Flash introductory $0.75/$0.075/$3.75 through 2026-12-31, then $1.50/$0.15/$7.50 from 2027-01-01 (tiers double with it). Gemini 4 Argon is priced as Carbon and requests route to Carbon from 2026-12-15. >200K prompts bill the whole request at the higher rate (3.1 Pro, 2.5 Pro). From 2027-01-12 cache writes on Gemini 4 cost 1.25x the tier's input rate: owned by the engine milestone, not modelled. Gemini 3.7 Flash, 3.5 Flash, 2.5 Pro and 2.5 Flash are off the pricing page (retired, kept for history). Not modelled: cache storage per token-hour, audio rates, Contributor tier, grounding fees.",
     "2026-10-01 xAI (docs.x.ai): >=200K prompt tokens bill the whole request at the higher rate; priority 2x; batch -20% only for grok-4.3 and grok-4.20; grok-4.7 added at $2/$0.50/$6; grok-build is now grok-build-0.1. US regional endpoint +10% not modelled.",
     "2026-10-01 Meta (dev.meta.ai pricing): Muse Spark now has a paid API (standard $1.25/$0.15/$4.25, contributor $0.10/$0.002/$0.20); the earlier note that Meta has no per-token price is withdrawn. TypeSafe (docs.typesafe.ai): Jev $0.042/M input, output free, 64k per request, no caching or batch.",
     "2026-10-01 DeepSeek (api-docs.deepseek.com): peak 01:00-04:00 and 06:00-10:00 UTC Mon-Fri at higher rates since 2026-08-16; Chinese public holidays are not modelled. V4.1 Flash released 2026-09-10; deepseek-v4-flash names retired but billed at Flash price. No cache-write charge, no batch API.",
@@ -3043,6 +3043,143 @@
       "status": "ga"
     },
     {
+      "match": "gemini-4-carbon",
+      "provider": "google",
+      "display": "Gemini 4 Carbon",
+      "input": 4.0,
+      "output": 20.0,
+      "cache_read": 0.2,
+      "variants": {
+        "flex": {
+          "input": 2.0,
+          "output": 10.0,
+          "cache_read": 0.1
+        },
+        "batch": {
+          "input": 2.0,
+          "output": 10.0,
+          "cache_read": 0.1
+        },
+        "priority": {
+          "input": 7.2,
+          "output": 36.0,
+          "cache_read": 0.36
+        }
+      },
+      "cache_rules": {
+        "cache_write_5m": 1.0,
+        "cache_write_1h": 1.0
+      },
+      "context_window": 1048576,
+      "source": "https://ai.google.dev/gemini-api/docs/pricing",
+      "verified": "2026-12-12",
+      "status": "ga",
+      "note": "Most capable Gemini 4 reasoning model. Prices read from the pricing page 2026-12-12; no long context band. Implicit caching only. From 2027-01-12 cache writes on all Gemini 4 models cost 1.25x the service tier's base input rate (page callout); NOT modelled here, the engine milestone owns it. Gemini 4 Argon requests route here from 2026-12-15 at these rates. Batch and flex are the same price on the page. Contributor tier and grounding fees are not modelled."
+    },
+    {
+      "match": "gemini-4-neon",
+      "provider": "google",
+      "display": "Gemini 4 Neon",
+      "input": 3.0,
+      "output": 15.0,
+      "cache_read": 0.15,
+      "variants": {
+        "flex": {
+          "input": 1.5,
+          "output": 7.5,
+          "cache_read": 0.075
+        },
+        "batch": {
+          "input": 1.5,
+          "output": 7.5,
+          "cache_read": 0.075
+        },
+        "priority": {
+          "input": 5.4,
+          "output": 27.0,
+          "cache_read": 0.27
+        }
+      },
+      "cache_rules": {
+        "cache_write_5m": 1.0,
+        "cache_write_1h": 1.0
+      },
+      "context_window": 1048576,
+      "source": "https://ai.google.dev/gemini-api/docs/pricing",
+      "verified": "2026-12-12",
+      "status": "ga",
+      "note": "Fast frontier Gemini 4 model. Prices read from the pricing page 2026-12-12; no long context band. Implicit caching only. From 2027-01-12 cache writes on all Gemini 4 models cost 1.25x the service tier's base input rate (page callout); NOT modelled here, the engine milestone owns it. Batch and flex are the same price on the page. Contributor tier and grounding fees are not modelled."
+    },
+    {
+      "match": "gemini-4-hydrogen",
+      "provider": "google",
+      "display": "Gemini 4 Hydrogen",
+      "input": 1.5,
+      "output": 7.5,
+      "cache_read": 0.075,
+      "variants": {
+        "flex": {
+          "input": 0.75,
+          "output": 3.75,
+          "cache_read": 0.0375
+        },
+        "batch": {
+          "input": 0.75,
+          "output": 3.75,
+          "cache_read": 0.0375
+        },
+        "priority": {
+          "input": 2.7,
+          "output": 13.5,
+          "cache_read": 0.135
+        }
+      },
+      "cache_rules": {
+        "cache_write_5m": 1.0,
+        "cache_write_1h": 1.0
+      },
+      "context_window": 1048576,
+      "source": "https://ai.google.dev/gemini-api/docs/pricing",
+      "verified": "2026-12-12",
+      "status": "ga",
+      "note": "Everyday coding and agent model; has a free tier (not priced here). Prices read from the pricing page 2026-12-12; no long context band. Implicit caching only. From 2027-01-12 cache writes on all Gemini 4 models cost 1.25x the service tier's base input rate (page callout); NOT modelled here, the engine milestone owns it. Batch and flex are the same price on the page. Contributor tier and grounding fees are not modelled."
+    },
+    {
+      "match": "gemini-4-argon",
+      "provider": "google",
+      "display": "Gemini 4 Argon",
+      "input": 4.0,
+      "output": 20.0,
+      "cache_read": 0.2,
+      "variants": {
+        "flex": {
+          "input": 2.0,
+          "output": 10.0,
+          "cache_read": 0.1
+        },
+        "batch": {
+          "input": 2.0,
+          "output": 10.0,
+          "cache_read": 0.1
+        },
+        "priority": {
+          "input": 7.2,
+          "output": 36.0,
+          "cache_read": 0.36
+        }
+      },
+      "cache_rules": {
+        "cache_write_5m": 1.0,
+        "cache_write_1h": 1.0
+      },
+      "context_window": 1048576,
+      "source": "https://ai.google.dev/gemini-api/docs/pricing",
+      "verified": "2026-12-12",
+      "status": "retired",
+      "note": "Deprecated Gemini 4 frontier model. Prices read from the pricing page 2026-12-12; no long context band. Implicit caching only. From 2027-01-12 cache writes on all Gemini 4 models cost 1.25x the service tier's base input rate (page callout); NOT modelled here, the engine milestone owns it. Deprecated 2026-10-13; shut down 2026-12-15 (deprecations page), after which API requests route to gemini-4-carbon at Carbon rates (identical prices). Routing itself is the engine milestone's. Batch and flex are the same price on the page. Contributor tier and grounding fees are not modelled.",
+      "retired": "2026-12-15"
+    },
+    {
       "match": "gemini-3.8-flash",
       "provider": "google",
       "display": "Gemini 3.8 Flash",
@@ -3088,9 +3225,9 @@
       },
       "context_window": 1048576,
       "source": "https://ai.google.dev/gemini-api/docs/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga",
-      "note": "Stable. Same prices as 3.7/3.6 Flash on the page. Current price is INTRODUCTORY through 2026-12-31; from 2027-01-01 it doubles (period row): input 1.50, cached 0.15, output 7.50, flex/batch 0.75/3.75 (cached 0.075), priority 2.70/13.50 (cached 0.27). Google bills context-cache STORAGE per token-hour ($0.50/M/h intro for 3.6-3.8 Flash, $1.00 other Flash, $4.50 Pro) and has no per-token cache-write price; storage is NOT modelled (cache_write pinned to 1.0 via cache_rules). Do not read 1.0 as 'writes are free'. flex pricing equals batch pricing on the page."
+      "note": "Stable. Introductory price through 2026-12-31 (page: input 0.75, cached 0.075, output 3.75; batch and flex 0.375/1.875, cached 0.0375; priority 1.35/6.75, cached 0.135); doubled from 2027-01-01 (period row): 1.50/7.50, cached 0.15; flex and batch 0.75/3.75, cached 0.075; priority 2.70/13.50, cached 0.27. Read 2026-12-12. Google bills context-cache STORAGE per token-hour ($0.50/M/h intro, $1.00 from 2027-01-01) and has no per-token cache-write price until 2027-01-12; storage is NOT modelled (cache_write pinned to 1.0 via cache_rules). Do not read 1.0 as 'writes are free'. Flex pricing equals batch pricing on the page."
     },
     {
       "match": "gemini-3.7-flash",
@@ -3138,9 +3275,9 @@
       },
       "context_window": 1048576,
       "source": "https://ai.google.dev/gemini-api/docs/pricing",
-      "verified": "2026-10-01",
-      "status": "ga",
-      "note": "Stable. Current price is INTRODUCTORY through 2026-12-31; from 2027-01-01 it doubles (period row): input 1.50, cached 0.15, output 7.50, flex/batch 0.75/3.75 (cached 0.075), priority 2.70/13.50 (cached 0.27). Google bills context-cache STORAGE per token-hour ($0.50/M/h intro for 3.6-3.8 Flash, $1.00 other Flash, $4.50 Pro) and has no per-token cache-write price; storage is NOT modelled (cache_write pinned to 1.0 via cache_rules). Do not read 1.0 as 'writes are free'. flex pricing equals batch pricing on the page."
+      "verified": null,
+      "status": "retired",
+      "note": "No longer available in Google AI Studio; the endpoint is not shutting down. Not on the pricing page read 2026-12-12; the price is kept from the 2026-10-01 read so history stays priced. Requests route to gemini-3.8-flash (deprecations page).  Introductory price through 2026-12-31, doubled from 2027-01-01 (period row)."
     },
     {
       "match": "gemini-3.6-flash",
@@ -3188,9 +3325,9 @@
       },
       "context_window": 1048576,
       "source": "https://ai.google.dev/gemini-api/docs/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga",
-      "note": "Stable. Current price is INTRODUCTORY through 2026-12-31; from 2027-01-01 it doubles (period row): input 1.50, cached 0.15, output 7.50, flex/batch 0.75/3.75 (cached 0.075), priority 2.70/13.50 (cached 0.27). Google bills context-cache STORAGE per token-hour ($0.50/M/h intro for 3.6-3.8 Flash, $1.00 other Flash, $4.50 Pro) and has no per-token cache-write price; storage is NOT modelled (cache_write pinned to 1.0 via cache_rules). Do not read 1.0 as 'writes are free'. flex pricing equals batch pricing on the page."
+      "note": "Stable. Introductory price through 2026-12-31 (page: input 0.75, cached 0.075, output 3.75; batch and flex 0.375/1.875, cached 0.0375; priority 1.35/6.75, cached 0.135); doubled from 2027-01-01 (period row): 1.50/7.50, cached 0.15; flex and batch 0.75/3.75, cached 0.075; priority 2.70/13.50, cached 0.27. Read 2026-12-12. Google bills context-cache STORAGE per token-hour ($0.50/M/h intro, $1.00 from 2027-01-01) and has no per-token cache-write price until 2027-01-12; storage is NOT modelled (cache_write pinned to 1.0 via cache_rules). Do not read 1.0 as 'writes are free'. Flex pricing equals batch pricing on the page."
     },
     {
       "match": "gemini-3.5-flash-lite",
@@ -3208,7 +3345,7 @@
         "batch": {
           "input": 0.15,
           "output": 1.25,
-          "cache_read": 0.02
+          "cache_read": 0.015
         },
         "priority": {
           "input": 0.54,
@@ -3222,9 +3359,9 @@
       },
       "context_window": 1048576,
       "source": "https://ai.google.dev/gemini-api/docs/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga",
-      "note": "Stable. Batch/flex cached 0.02 and priority cached 0.05 are absolute page values (not 0.1x of input), hence explicit batch variant. Google bills context-cache STORAGE per token-hour ($0.50/M/h intro for 3.6-3.8 Flash, $1.00 other Flash, $4.50 Pro) and has no per-token cache-write price; storage is NOT modelled (cache_write pinned to 1.0 via cache_rules). Do not read 1.0 as 'writes are free'. flex pricing equals batch pricing on the page."
+      "note": "Stable. Page cached input: standard 0.03, batch 0.015, flex 0.02, priority 0.05 (absolute values, not 0.1x of input), hence explicit batch and flex variants. Google bills context-cache STORAGE per token-hour and has no per-token cache-write price until 2027-01-12; storage is NOT modelled (cache_write pinned to 1.0 via cache_rules). Do not read 1.0 as 'writes are free'. Flex differs from batch only in cached input."
     },
     {
       "match": "gemini-3.5-flash",
@@ -3250,9 +3387,9 @@
       },
       "context_window": 1048576,
       "source": "https://ai.google.dev/gemini-api/docs/pricing",
-      "verified": "2026-10-01",
-      "status": "ga",
-      "note": "Stable; permanent price (no Jan-2027 change on page). Priority cached not read separately; derived 0.1x of input. Google bills context-cache STORAGE per token-hour ($0.50/M/h intro for 3.6-3.8 Flash, $1.00 other Flash, $4.50 Pro) and has no per-token cache-write price; storage is NOT modelled (cache_write pinned to 1.0 via cache_rules). Do not read 1.0 as 'writes are free'. flex pricing equals batch pricing on the page."
+      "verified": null,
+      "status": "retired",
+      "note": "No longer available in Google AI Studio; the endpoint is not shutting down. Not on the pricing page read 2026-12-12; the price is kept from the 2026-10-01 read so history stays priced. Requests route to gemini-3.6-flash (deprecations page). "
     },
     {
       "match": "gemini-3.1-flash-lite",
@@ -3277,9 +3414,9 @@
       },
       "context_window": 1048576,
       "source": "https://ai.google.dev/gemini-api/docs/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga",
-      "note": "Stable. Text/image/video prices; audio input is 0.50 (flex 0.25, priority 0.90) and not modelled. Variant cached derived 0.1x of input. Google bills context-cache STORAGE per token-hour ($0.50/M/h intro for 3.6-3.8 Flash, $1.00 other Flash, $4.50 Pro) and has no per-token cache-write price; storage is NOT modelled (cache_write pinned to 1.0 via cache_rules). Do not read 1.0 as 'writes are free'. flex pricing equals batch pricing on the page."
+      "note": "Stable. Text/image/video prices; audio input is 0.50 (flex 0.25, priority 0.90) and not modelled. Variant cached derived 0.1x of input. Google bills context-cache STORAGE per token-hour ($0.50/M/h intro for 3.6-3.8 Flash, $1.00 other Flash, $4.50 Pro) and has no per-token cache-write price; storage is NOT modelled (cache_write pinned to 1.0 via cache_rules). Do not read 1.0 as 'writes are free'. flex pricing equals batch pricing on the page. Deprecations page: shutdown 2027-05-07, replacement gemini-3.5-flash-lite."
     },
     {
       "match": "gemini-3.1-pro-preview-customtools",
@@ -3336,7 +3473,7 @@
       },
       "context_window": 1048576,
       "source": "https://ai.google.dev/gemini-api/docs/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "preview",
       "note": "Preview. >200k-prompt-token rates apply to the whole request (page: pricing applies to the entire request by prompt size; read via summarised fetch, see unverified). Batch/flex cached stays at the standard cached price (0.20/0.40), so explicit batch variants are added. Separate real ID, same prices as gemini-3.1-pro-preview. Google bills context-cache STORAGE per token-hour ($0.50/M/h intro for 3.6-3.8 Flash, $1.00 other Flash, $4.50 Pro) and has no per-token cache-write price; storage is NOT modelled (cache_write pinned to 1.0 via cache_rules). Do not read 1.0 as 'writes are free'. flex pricing equals batch pricing on the page."
     },
@@ -3395,7 +3532,7 @@
       },
       "context_window": 1048576,
       "source": "https://ai.google.dev/gemini-api/docs/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "preview",
       "note": "Preview. >200k-prompt-token rates apply to the whole request (page: pricing applies to the entire request by prompt size; read via summarised fetch, see unverified). Batch/flex cached stays at the standard cached price (0.20/0.40), so explicit batch variants are added. Google bills context-cache STORAGE per token-hour ($0.50/M/h intro for 3.6-3.8 Flash, $1.00 other Flash, $4.50 Pro) and has no per-token cache-write price; storage is NOT modelled (cache_write pinned to 1.0 via cache_rules). Do not read 1.0 as 'writes are free'. flex pricing equals batch pricing on the page."
     },
@@ -3454,7 +3591,7 @@
       },
       "context_window": 1048576,
       "source": "https://ai.google.dev/gemini-api/docs/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "preview",
       "note": "Preview. >200k-prompt-token rates apply to the whole request (page: pricing applies to the entire request by prompt size; read via summarised fetch, see unverified). Batch/flex cached stays at the standard cached price (0.20/0.40), so explicit batch variants are added. Kept because the previous table keyed this id; not itself an API model id. Google bills context-cache STORAGE per token-hour ($0.50/M/h intro for 3.6-3.8 Flash, $1.00 other Flash, $4.50 Pro) and has no per-token cache-write price; storage is NOT modelled (cache_write pinned to 1.0 via cache_rules). Do not read 1.0 as 'writes are free'. flex pricing equals batch pricing on the page."
     },
@@ -3488,7 +3625,7 @@
       },
       "context_window": 1048576,
       "source": "https://ai.google.dev/gemini-api/docs/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "preview",
       "note": "Preview. Text/image/video prices; audio input 1.00 (cached 0.10) not modelled. Batch/flex cached stays 0.05, so explicit batch variant. Google bills context-cache STORAGE per token-hour ($0.50/M/h intro for 3.6-3.8 Flash, $1.00 other Flash, $4.50 Pro) and has no per-token cache-write price; storage is NOT modelled (cache_write pinned to 1.0 via cache_rules). Do not read 1.0 as 'writes are free'. flex pricing equals batch pricing on the page."
     },
@@ -3547,9 +3684,10 @@
       },
       "context_window": 1048576,
       "source": "https://ai.google.dev/gemini-api/docs/pricing",
-      "verified": "2026-10-01",
-      "status": "ga",
-      "note": "Access restricted since 2026-09-18 to users who actively used the 2.5 models before (models page + changelog); price unchanged. >200k prompt rates apply to the whole request (same page wording as 3.1 Pro). Batch/flex cached stays 0.125/0.25, so explicit batch variants. Google bills context-cache STORAGE per token-hour ($0.50/M/h intro for 3.6-3.8 Flash, $1.00 other Flash, $4.50 Pro) and has no per-token cache-write price; storage is NOT modelled (cache_write pinned to 1.0 via cache_rules). Do not read 1.0 as 'writes are free'. flex pricing equals batch pricing on the page."
+      "verified": null,
+      "status": "retired",
+      "note": "Deprecated; endpoint routes from 2026-12-01. Not on the pricing page read 2026-12-12; the price is kept from the 2026-10-01 read so history stays priced. Requests route to gemini-3.8-flash (deprecations page).  >200k prompt rates applied to the whole request. Batch/flex cached stays 0.125/0.25.",
+      "retired": "2026-12-01"
     },
     {
       "match": "gemini-2.5-flash-lite",
@@ -3581,7 +3719,7 @@
       },
       "context_window": 1048576,
       "source": "https://ai.google.dev/gemini-api/docs/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga",
       "note": "Access restricted since 2026-09-18 to users who actively used the 2.5 models before (models page + changelog); price unchanged. Text/image/video prices; audio input 0.30 not modelled. Google bills context-cache STORAGE per token-hour ($0.50/M/h intro for 3.6-3.8 Flash, $1.00 other Flash, $4.50 Pro) and has no per-token cache-write price; storage is NOT modelled (cache_write pinned to 1.0 via cache_rules). Do not read 1.0 as 'writes are free'. flex pricing equals batch pricing on the page."
     },
@@ -3615,9 +3753,10 @@
       },
       "context_window": 1048576,
       "source": "https://ai.google.dev/gemini-api/docs/pricing",
-      "verified": "2026-10-01",
-      "status": "ga",
-      "note": "Access restricted since 2026-09-18 to users who actively used the 2.5 models before (models page + changelog); price unchanged. Text/image/video prices; audio input 1.00 not modelled. Google bills context-cache STORAGE per token-hour ($0.50/M/h intro for 3.6-3.8 Flash, $1.00 other Flash, $4.50 Pro) and has no per-token cache-write price; storage is NOT modelled (cache_write pinned to 1.0 via cache_rules). Do not read 1.0 as 'writes are free'. flex pricing equals batch pricing on the page."
+      "verified": null,
+      "status": "retired",
+      "note": "Deprecated; endpoint routes from 2026-12-01. Not on the pricing page read 2026-12-12; the price is kept from the 2026-10-01 read so history stays priced. Requests route to gemini-3.5-flash-lite (deprecations page). ",
+      "retired": "2026-12-01"
     },
     {
       "match": "grok-4.7",
@@ -5125,11 +5264,6 @@
       "match": "gpt-5.3-codex-spark",
       "status": "no_list_price",
       "note": "No API model page (developers.openai.com/api/docs/models/gpt-5.3-codex-spark returns 404) and no price on the pricing page. Codex docs (learn.chatgpt.com/docs/models) list it as retired 2026-09-14. NB: the prefix 'gpt-5.3-codex' in models would otherwise price it as an estimated gpt-5.3-codex; integrator should let unpriced_models win for this id."
-    },
-    {
-      "match": "gemini-4",
-      "status": "watchlist",
-      "note": "Gemini 4 Argon: announced 2026-09-30 (blog.google); rolling out only to trusted cyber defenders via the Fairwind Program (plus Google-internal use); paid API customers and AI Ultra are 'next' with no date. No API model id exists: ai.google.dev pricing, models and changelog pages (fetched 2026-10-01) contain no gemini-4/argon id. Announced intro price $2 input / $10 output per M tokens, cached input 95% off input, rising to $4/$20 afterwards; blog gives no model id and no context window (only a 1M output limit). Pages unchanged from the 2026-09-30 announcement facts. Add a real preview row if a gemini-4* id appears on ai.google.dev."
     },
     {
       "match": "gemini-flash-latest",

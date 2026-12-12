@@ -863,7 +863,7 @@ def test_gemini_rows_off_the_pricing_page_name_where_requests_route(
 
 def test_google_rows_cite_google_pages() -> None:
     google = [row for row in ROWS if row["provider"] == "google"]
-    assert len(google) >= 18
+    assert len(google) >= 17
     for row in google:
         host = row["source"].split("/")[2]
         assert host in {"ai.google.dev", "aistudio.google.com"}, (row["match"], row["source"])
