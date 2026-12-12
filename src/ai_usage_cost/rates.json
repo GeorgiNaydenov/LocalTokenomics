@@ -4,7 +4,7 @@
   "units": "price per 1,000,000 tokens",
   "notes": [
     "2026-10-01: every row carries `source` (vendor page), `verified` (date the page was read; null = vendor page no longer lists the model, historical price kept), `status` and, where the vendor states it, `context_window`. Reasoning/thinking tokens are billed as output. Nothing here is fetched at runtime.",
-    "2026-10-01 Anthropic (platform.claude.com pricing, models, deprecations): claude-opus-5-5 $4/$20 (cache read $0.20, 5m write $5, 1h write $8) and claude-sonnet-5-5 $2/$10 added; Opus 5.5 fast $8/$40, Opus 5 and 4.8 fast $10/$50. Fable/Mythos 5 confirmed $10/$50, 5.1 cache read $0.25. No long-context premium. Fast-variant cache prices are arithmetic (stacked multipliers). claude-3-7-sonnet, 3-5-sonnet, 3-opus and 3-haiku are retired and off the pricing page (verified null, price historical).",
+    "2026-12-12 Anthropic (platform.claude.com pricing, models, deprecations and release notes, read this day): claude-fable-5-2 and claude-mythos-5-2 added at $8/$40 (cache read $0.20, 5m write $10, 1h write $16; fast $16/$80); claude-haiku-5-5 added at $0.10/$0.50 with a whole-request band over 100,000 prompt tokens at $0.50/$2.50 (cache read $0.05, writes $0.625 and $1); Sonnet 5.5 cache read $0.10 from 2026-10-07 (earlier history $0.20); Opus 4.8 fast removed from 2026-11-30; Sonnet 4.5 retired 2026-11-30. Fast-variant cache prices are arithmetic (stacked multipliers). No long-context premium on 4.6 and later except Haiku 5.5. claude-3-7-sonnet, 3-5-sonnet, 3-5-haiku, 3-opus and 3-haiku are retired and off the pricing page (verified null, price historical). Not modelled yet, owned by the engine milestones: inference_geo us (1.1x on every price) and web search ($10 per 1,000 searches).",
     "2026-10-01 OpenAI (developers.openai.com pricing + models): GPT-5.6 Sol promotional $4/$20 from 2026-08-21 through at least 2026-11-21, post-promo rate unannounced. Pre-cut periods (Sol $5/$30, Terra $2.50/$15, Luna $1/$6) come from developer-community announcements and hold base and cached prices only. >272K input bills the whole request at 2x input and 1.5x output. Flex = Batch rates; Fast mode stored as priority (plus fast on GPT-6). Pre-5.6 rows have no cache-write price (writes bill as input). codex-auto-review and gpt-5.3-codex-spark are unpriced.",
     "2026-10-01 Google (ai.google.dev pricing): Gemini 3.6, 3.7 and 3.8 Flash introductory $0.75/$0.075/$3.75 through 2026-12-31, then $1.50/$0.15/$7.50 from 2027-01-01. >200K prompts bill the whole request at the higher rate (3.1 Pro, 2.5 Pro). Gemini 4 Argon is a watchlist entry: no API id or paid access yet (announced $2/$10 intro, $4/$20 after). Not modelled: cache storage per token-hour, audio rates.",
     "2026-10-01 xAI (docs.x.ai): >=200K prompt tokens bill the whole request at the higher rate; priority 2x; batch -20% only for grok-4.3 and grok-4.20; grok-4.7 added at $2/$0.50/$6; grok-build is now grok-build-0.1. US regional endpoint +10% not modelled.",
@@ -101,6 +101,68 @@
   },
   "models": [
     {
+      "match": "claude-fable-5-2",
+      "provider": "anthropic",
+      "display": "Claude Fable 5.2",
+      "input": 8,
+      "output": 40,
+      "cache_read": 0.2,
+      "cache_write_5m": 10,
+      "cache_write_1h": 16,
+      "cache_rules": {
+        "cache_read": 0.025,
+        "cache_write_5m": 1.25,
+        "cache_write_1h": 2.0,
+        "batch": 0.5
+      },
+      "variants": {
+        "fast": {
+          "input": 16,
+          "output": 80,
+          "cache_read": 0.4,
+          "cache_write_5m": 20,
+          "cache_write_1h": 32
+        }
+      },
+      "released": "2026-11-09",
+      "note": "Fast variant cache prices derived (multipliers stack), not printed on the vendor page.",
+      "context_window": 1000000,
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "verified": "2026-12-12",
+      "status": "ga"
+    },
+    {
+      "match": "claude-mythos-5-2",
+      "provider": "anthropic",
+      "display": "Claude Mythos 5.2",
+      "input": 8,
+      "output": 40,
+      "cache_read": 0.2,
+      "cache_write_5m": 10,
+      "cache_write_1h": 16,
+      "cache_rules": {
+        "cache_read": 0.025,
+        "cache_write_5m": 1.25,
+        "cache_write_1h": 2.0,
+        "batch": 0.5
+      },
+      "variants": {
+        "fast": {
+          "input": 16,
+          "output": 80,
+          "cache_read": 0.4,
+          "cache_write_5m": 20,
+          "cache_write_1h": 32
+        }
+      },
+      "released": "2026-11-09",
+      "note": "Only for organizations verified through Anthropic's verification programs; shares Fable 5.2 pricing. Fast variant cache prices derived (multipliers stack). Context window taken from Fable 5.2: the models page lists no separate figure for Mythos 5.2.",
+      "context_window": 1000000,
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "verified": "2026-12-12",
+      "status": "ga"
+    },
+    {
       "match": "claude-fable-5-1",
       "provider": "anthropic",
       "display": "Claude Fable 5.1",
@@ -118,7 +180,7 @@
       "released": "2026-09-01",
       "context_window": 1000000,
       "source": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga"
     },
     {
@@ -140,7 +202,7 @@
       "note": "Limited availability (Project Glasswing, invite only); shares Fable 5.1 specs and pricing.",
       "context_window": 1000000,
       "source": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga"
     },
     {
@@ -170,7 +232,7 @@
       "note": "Cache hits 0.05x base input. Fast variant cache prices are derived (multipliers stack), not printed on the vendor page.",
       "context_window": 1000000,
       "source": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga"
     },
     {
@@ -179,12 +241,49 @@
       "display": "Claude Sonnet 5.5",
       "input": 2,
       "output": 10,
-      "cache_read": 0.2,
+      "cache_read": 0.1,
       "cache_write_5m": 2.5,
       "cache_write_1h": 4,
+      "periods": [
+        {
+          "until": "2026-10-07",
+          "input": 2,
+          "output": 10,
+          "cache_read": 0.2,
+          "cache_write_5m": 2.5,
+          "cache_write_1h": 4
+        }
+      ],
+      "note": "Cache reads were lowered from $0.20 to $0.10 on 2026-10-07 (release notes); the period keeps earlier history at $0.20.",
       "context_window": 1000000,
       "source": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
+      "status": "ga"
+    },
+    {
+      "match": "claude-haiku-5-5",
+      "provider": "anthropic",
+      "display": "Claude Haiku 5.5",
+      "input": 0.1,
+      "output": 0.5,
+      "cache_read": 0.01,
+      "cache_write_5m": 0.125,
+      "cache_write_1h": 0.2,
+      "bands": [
+        {
+          "min_input_tokens": 100001,
+          "input": 0.5,
+          "output": 2.5,
+          "cache_read": 0.05,
+          "cache_write_5m": 0.625,
+          "cache_write_1h": 1
+        }
+      ],
+      "released": "2026-10-07",
+      "note": "Prompts over 100,000 tokens pay the higher band on the whole request; total input counts uncached input, cache reads and cache writes. Batch is half of each price.",
+      "context_window": 1000000,
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "verified": "2026-12-12",
       "status": "ga"
     },
     {
@@ -200,7 +299,7 @@
       "note": "Legacy; cache read 0.1x ($1/MTok), confirmed on the pricing page (no longer a placeholder).",
       "context_window": 1000000,
       "source": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga"
     },
     {
@@ -215,7 +314,7 @@
       "note": "Limited availability (Project Glasswing, invite only); shares Fable 5 specs and pricing. Cache read $1/MTok.",
       "context_window": 1000000,
       "source": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga"
     },
     {
@@ -240,7 +339,7 @@
       "note": "Fast variant cache prices derived (multipliers stack).",
       "context_window": 1000000,
       "source": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga"
     },
     {
@@ -256,7 +355,7 @@
       "note": "$2/$10 intro pricing became permanent (scheduled $3/$15 increase on 2026-09-01 cancelled), per pricing page footnote 3.",
       "context_window": 1000000,
       "source": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga"
     },
     {
@@ -308,7 +407,7 @@
       "note": "No fast mode: speed:fast on this model errors.",
       "context_window": 1000000,
       "source": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga"
     },
     {
@@ -324,7 +423,7 @@
       "note": "speed:fast silently runs at standard speed and bills standard rates.",
       "context_window": 1000000,
       "source": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga"
     },
     {
@@ -339,7 +438,7 @@
       "released": "2026-02-17",
       "context_window": 1000000,
       "source": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga"
     },
     {
@@ -355,7 +454,7 @@
       "note": "Active (legacy); retirement not sooner than 2026-11-24 per deprecations page.",
       "context_window": 200000,
       "source": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga"
     },
     {
@@ -367,11 +466,12 @@
       "cache_read": 0.3,
       "cache_write_5m": 3.75,
       "cache_write_1h": 6,
-      "note": "DEPRECATED 2026-09-30, retires 2026-11-30 (replacement claude-sonnet-5-5), per deprecations page. Still billable today. Context 200,000 is the repo's existing value (unflagged request); not restated on the pages read this session.",
+      "note": "Retired on the Claude API 2026-11-30 (deprecations page, replacement claude-sonnet-5-5). Price from the pricing page, which still lists it. Context 200,000 is the repo's existing value (unflagged request); not restated on the pages read.",
+      "retired": "2026-11-30",
       "context_window": 200000,
       "source": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "verified": "2026-10-01",
-      "status": "ga"
+      "verified": "2026-12-12",
+      "status": "retired"
     },
     {
       "match": "claude-haiku-4-5",
@@ -385,7 +485,7 @@
       "note": "Retirement not sooner than 2026-10-15 (deprecations page and models overview). API ID claude-haiku-4-5-20251001, alias claude-haiku-4-5.",
       "context_window": 200000,
       "source": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "verified": "2026-10-01",
+      "verified": "2026-12-12",
       "status": "ga"
     },
     {
@@ -402,7 +502,7 @@
       "note": "Retired on the Claude API 2026-08-05 (deprecations page); still billable on Bedrock/Google Cloud. Price from pricing page. Context 200,000 is the repo's existing value (not restated on pages read).",
       "context_window": 200000,
       "source": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "verified": "2026-10-01"
+      "verified": "2026-12-12"
     },
     {
       "match": "claude-opus-4",
@@ -418,7 +518,7 @@
       "note": "Retired on the Claude API 2026-06-15; still on Google Cloud. Context 200,000 is the repo's existing value.",
       "context_window": 200000,
       "source": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "verified": "2026-10-01"
+      "verified": "2026-12-12"
     },
     {
       "match": "claude-sonnet-4",
@@ -434,7 +534,7 @@
       "note": "Retired on the Claude API 2026-06-15; still on Bedrock/Google Cloud. Context 200,000 is the repo's existing value (a 1M beta also existed; not restated).",
       "context_window": 200000,
       "source": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "verified": "2026-10-01"
+      "verified": "2026-12-12"
     },
     {
       "match": "claude-3-7-sonnet",
@@ -473,10 +573,10 @@
       "cache_write_1h": 1.6,
       "status": "retired",
       "retired": "2026-02-19",
-      "note": "Retired on the Claude API 2026-02-19; still on Bedrock/Google Cloud. Price from pricing page. Context 200,000 is the repo's existing value.",
+      "note": "Retired on the Claude API 2026-02-19; still on Bedrock/Google Cloud. No longer listed on the pricing page (read 2026-12-12), so the historical price is kept. Context 200,000 is the repo's existing value.",
       "context_window": 200000,
       "source": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "verified": "2026-10-01"
+      "verified": null
     },
     {
       "match": "claude-3-opus",

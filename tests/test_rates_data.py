@@ -374,14 +374,32 @@ def test_claude_haiku_5_5_band_threshold(
 
 def test_claude_haiku_5_5_batch_and_cache_writes_follow_the_page() -> None:
     writes = {"cache_write_5m": M, "cache_write_1h": M}
-    # base: 0.125 + 0.20 per M; the page lists 0.625 and 1.00 over 100,000 prompt tokens
-    assert cost("claude-haiku-5-5", "2026-12-01T12:00:00", **writes).cache_write == (
-        pytest.approx(0.325)
+    # base (100,000 total input): 50,000 x 0.125 + 50,000 x 0.20 per M = 0.00625 + 0.01
+    small = {"cache_write_5m": 50_000, "cache_write_1h": 50_000}
+    assert cost("claude-haiku-5-5", "2026-12-01T12:00:00", **small).cache_write == (
+        pytest.approx(0.01625)
     )
+    # over 100,000 prompt tokens the page lists 0.625 and 1.00 per M
     over = cost("claude-haiku-5-5", "2026-12-01T12:00:00", uncached_input=100_001, **writes)
     assert over.cache_write == pytest.approx(0.625 + 1.00)
-    batch = cost("claude-haiku-5-5", "2026-12-01T12:00:00", "batch", uncached_input=M, output=M)
-    assert batch.total == pytest.approx(0.05 + 0.25)
+    # batch halves the base price: (50,000 x 0.10 + 50,000 x 0.50) per M x 0.5 = 0.015
+    base = cost(
+        "claude-haiku-5-5",
+        "2026-12-01T12:00:00",
+        "batch",
+        uncached_input=50_000,
+        output=50_000,
+    )
+    assert base.total == pytest.approx(0.015)
+    # and the band: (200,000 x 0.50 + 100,000 x 2.50) per M x 0.5 = 0.175
+    banded = cost(
+        "claude-haiku-5-5",
+        "2026-12-01T12:00:00",
+        "batch",
+        uncached_input=200_000,
+        output=100_000,
+    )
+    assert banded.total == pytest.approx(0.175)
 
 
 def test_claude_sonnet_4_5_is_retired_on_2026_11_30() -> None:

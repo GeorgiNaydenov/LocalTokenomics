@@ -5,8 +5,20 @@ All notable changes to this project are documented here. The format follows
 
 ## Unreleased
 
+### Added
+
+- Price rows for Claude Fable 5.2 and Claude Mythos 5.2 ($8 input, $40 output, fast mode $16 and
+  $80) and Claude Haiku 5.5 ($0.10 and $0.50, and a higher price of $0.50 and $2.50 on the whole
+  request once its total input passes 100,000 tokens). Fable 5.2 requests were estimated from the
+  Fable 5 row at $10 and $50 before. The demo logs now include Fable 5.2 and Haiku 5.5, with
+  requests just under and over the Haiku 5.5 threshold.
+
 ### Changed
 
+- Every Anthropic row was re-read against platform.claude.com on 2026-12-12. Claude Sonnet 5.5
+  cache reads cost $0.10, not $0.20, from 2026-10-07 (earlier requests keep $0.20), Claude Sonnet
+  4.5 is marked retired on 2026-11-30, and Claude Haiku 3.5, which the page no longer lists, keeps
+  its historical price without a verified date.
 - A request on a service tier with no published price is now `tier_unpriced`, not billed at
   the standard rate. Its tokens still count, its cost is left out of every total, the warning
   says so and the dashboard shows "Tier unpriced". First case: Claude Opus 4.8 fast mode,

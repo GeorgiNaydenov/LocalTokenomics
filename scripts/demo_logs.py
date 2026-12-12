@@ -25,8 +25,10 @@ except ImportError:  # run from a source checkout without installing the package
 
 # The model lists, projects and context windows are shared with `ai-usage-cost demo`.
 from ai_usage_cost.demo import (  # noqa: E402
+    BAND_EDGE_TOTALS,
     CLAUDE_MODELS,
     CODEX_MODELS,
+    DEMO_BAND_MODEL,
     DYAD_APPS_SCHEMA,
     JAN_ENGINES,
     JAN_MODELS,
@@ -126,11 +128,18 @@ def claude_record(
     return ident
 
 
-def claude_usage(index: int, cache_read: int, ceiling: int, rng: random.Random) -> tuple[dict, int]:
+def claude_usage(
+    index: int, cache_read: int, ceiling: int, rng: random.Random, model: str = ""
+) -> tuple[dict, int]:
     cache_write = rng.randint(2000, 60000) if index == 0 or rng.random() < 0.15 else 0
     cache_read = min(cache_read + cache_write, ceiling) if index else cache_write
+    fresh = rng.randint(1, 200)
+    if model == DEMO_BAND_MODEL and index in BAND_EDGE_TOTALS:
+        # one request just under and one over Haiku 5.5's 100,000 token price band
+        cache_write = 0
+        cache_read = BAND_EDGE_TOTALS[index] - fresh
     usage = {
-        "input_tokens": rng.randint(1, 200),
+        "input_tokens": fresh,
         "cache_creation_input_tokens": cache_write,
         "cache_read_input_tokens": cache_read if index else 0,
         "output_tokens": rng.randint(200, 3000),
@@ -359,7 +368,7 @@ def write_claude(root: Path, day: datetime, rng: random.Random, ordinal: int = 1
                         "error": {"message": message, "status": status},
                     },
                 )
-            usage, cache_read = claude_usage(made, cache_read, ceiling, rng)
+            usage, cache_read = claude_usage(made, cache_read, ceiling, rng, model)
             if rng.random() < 0.15:
                 usage["iterations"] = [
                     {"input_tokens": usage["input_tokens"], "output_tokens": usage["output_tokens"]}
