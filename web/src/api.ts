@@ -58,7 +58,7 @@ export interface SeriesPoint {
   events: number
 }
 
-export type CostState = 'priced' | 'free' | 'unpriced' | 'unavailable'
+export type CostState = 'priced' | 'free' | 'unpriced' | 'tier_unpriced' | 'unavailable'
 
 export type Provenance = 'measured' | 'derived' | 'estimated' | 'inferred' | 'unavailable'
 

@@ -21,6 +21,11 @@ const COST_STATE: Record<CostState, { label: string; color: string; help: string
     color: 'var(--state-unpriced)',
     help: 'Tokens exist but no rate entry matches. Left out of cost totals.',
   },
+  tier_unpriced: {
+    label: 'Tier unpriced',
+    color: 'var(--state-unpriced)',
+    help: 'The vendor publishes no price for the service tier this request ran on, such as a removed speed tier. Tokens are counted, cost is left out of totals.',
+  },
   unavailable: {
     label: 'Unavailable',
     color: 'var(--state-unavailable)',

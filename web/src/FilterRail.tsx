@@ -63,7 +63,7 @@ const RANGE_PRESETS: RangePreset[] = [
   { label: 'All', days: null },
 ]
 
-const STATE_VALUES: CostState[] = ['priced', 'free', 'unpriced', 'unavailable']
+const STATE_VALUES: CostState[] = ['priced', 'free', 'unpriced', 'tier_unpriced', 'unavailable']
 
 const OUTCOME_VALUES: OutcomeLabel[] = ['successful', 'partial', 'failed', 'abandoned', 'unrated']
 

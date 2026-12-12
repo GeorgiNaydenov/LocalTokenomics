@@ -1,13 +1,20 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import { CostStateBadge } from './status'
+import { COST_STATE_META, CostStateBadge } from './status'
 import { worstState } from './rank'
 
 describe('cost state label', () => {
   it('names tier unpriced', () => {
     render(<CostStateBadge state="tier_unpriced" />)
     expect(screen.getByText('Tier unpriced')).toBeInTheDocument()
+  })
+
+  it('explains that the tokens count and the cost is left out', () => {
+    expect(COST_STATE_META.tier_unpriced.help).toContain(
+      'Tokens are counted, cost is left out of totals',
+    )
+    expect(COST_STATE_META.tier_unpriced.label).not.toBe(COST_STATE_META.unpriced.label)
   })
 
   it('keeps the unpriced label for a model with no rate', () => {
