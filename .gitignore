@@ -18,3 +18,11 @@ tests/fixtures/.tmp/
 .claude/
 .audit/
 CLAUDE.md
+
+# local workflow state and audit output (never committed)
+docs/briefs/
+docs/plan/
+graphify-out/
+craft/
+.hallmark/
+MEMORY.md
