@@ -457,7 +457,8 @@ def test_a_long_context_model_id_is_a_quiet_suffix_of_its_row_and_keeps_the_wind
 def test_gpt_5_6_sol_matches_the_published_rate() -> None:
     rate = TABLE.lookup("gpt-5.6-sol")
     assert rate is not None
-    assert (rate.input, rate.output) == (4.00, 20.00)
+    # the promotional $4/$20 ended 2026-11-30; the row's current price is $5/$30
+    assert (rate.input, rate.output) == (5.00, 30.00)
 
 
 def test_gpt_5_3_codex_has_its_own_row_not_the_gpt_5_price() -> None:

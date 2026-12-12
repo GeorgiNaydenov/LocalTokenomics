@@ -7,6 +7,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Price rows for the GPT-6.3 Astra, GPT-6.2 Astra, GPT-6.2 Sol and GPT-6.1 Terra ids, the GPT-6
+  Cyber and GPT-6 Rosalind rows, and the Rosalind, Law and Healthcare configurations, with the
+  30 minute and 12 hour cache writes, Fast mode, Batch and the long context price over 272,000
+  input tokens. These ids were unpriced before.
 - Price rows for Claude Fable 5.2 and Claude Mythos 5.2 ($8 input, $40 output, fast mode $16 and
   $80) and Claude Haiku 5.5 ($0.10 and $0.50, and a higher price of $0.50 and $2.50 on the whole
   request once its total input passes 100,000 tokens). Fable 5.2 requests were estimated from the
@@ -15,6 +19,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- Every OpenAI row was re-read against developers.openai.com on 2026-12-12. GPT-5.6 Sol costs
+  $5 input and $30 output from 2026-12-01; requests before that keep the promotional $4 and $20.
+  GPT-5, GPT-5 mini, GPT-5 nano, GPT-5 pro, o3, o3 pro and the other models OpenAI has shut down
+  are marked retired with their shutdown date and still price older requests. The Pricing page
+  detail shows the retirement date.
 - Every Anthropic row was re-read against platform.claude.com on 2026-12-12. Claude Sonnet 5.5
   cache reads cost $0.10, not $0.20, from 2026-10-07 (earlier requests keep $0.20), Claude Sonnet
   4.5 is marked retired on 2026-11-30, and Claude Haiku 3.5, which the page no longer lists, keeps

@@ -90,6 +90,106 @@
     "expect_kind": "exact"
   },
   {
+    "id": "gpt-6.3-astra",
+    "expect_match": "gpt-6.3-astra",
+    "expect_kind": "exact"
+  },
+  {
+    "id": "gpt-6.2-astra",
+    "expect_match": "gpt-6.2-astra",
+    "expect_kind": "exact"
+  },
+  {
+    "id": "gpt-6.2-sol",
+    "expect_match": "gpt-6.2-sol",
+    "expect_kind": "exact"
+  },
+  {
+    "id": "gpt-6.1-terra",
+    "expect_match": "gpt-6.1-terra",
+    "expect_kind": "exact"
+  },
+  {
+    "id": "gpt-6-cyber",
+    "expect_match": "gpt-6-cyber",
+    "expect_kind": "exact"
+  },
+  {
+    "id": "gpt-6-rosalind",
+    "expect_match": "gpt-6-rosalind",
+    "expect_kind": "exact"
+  },
+  {
+    "id": "gpt-rosalind-research",
+    "expect_match": "gpt-rosalind-research",
+    "expect_kind": "exact"
+  },
+  {
+    "id": "gpt-rosalind-discovery",
+    "expect_match": "gpt-rosalind-discovery",
+    "expect_kind": "exact"
+  },
+  {
+    "id": "gpt-6.2-astra-law",
+    "expect_match": "gpt-6.2-astra-law",
+    "expect_kind": "exact"
+  },
+  {
+    "id": "gpt-6-astra-law",
+    "expect_match": "gpt-6-astra-law",
+    "expect_kind": "exact"
+  },
+  {
+    "id": "gpt-6.3-astra-healthcare",
+    "expect_match": "gpt-6.3-astra-healthcare",
+    "expect_kind": "exact"
+  },
+  {
+    "id": "gpt-6.2-astra-healthcare",
+    "expect_match": "gpt-6.2-astra-healthcare",
+    "expect_kind": "exact"
+  },
+  {
+    "id": "gpt-6.2-sol-healthcare",
+    "expect_match": "gpt-6.2-sol-healthcare",
+    "expect_kind": "exact"
+  },
+  {
+    "id": "gpt-6-astra-healthcare",
+    "expect_match": "gpt-6-astra-healthcare",
+    "expect_kind": "exact"
+  },
+  {
+    "id": "gpt-6.1-sol-healthcare",
+    "expect_match": "gpt-6.1-sol-healthcare",
+    "expect_kind": "exact"
+  },
+  {
+    "id": "gpt-6.1-terra-healthcare",
+    "expect_match": "gpt-6.1-terra-healthcare",
+    "expect_kind": "exact"
+  },
+  {
+    "id": "gpt-6-luna-healthcare",
+    "expect_match": "gpt-6-luna-healthcare",
+    "expect_kind": "exact"
+  },
+  {
+    "id": "gpt-5",
+    "expect_match": "gpt-5",
+    "expect_kind": "exact"
+  },
+  {
+    "id": "o3",
+    "expect_match": "o3",
+    "expect_kind": "exact"
+  },
+  {
+    "id": "o3-pro",
+    "expect_match": "o3-pro",
+    "expect_kind": "exact"
+  },
+  {
     "id": "gpt-6-sol",
     "expect_match": "gpt-6-sol",
     "expect_kind": "exact"

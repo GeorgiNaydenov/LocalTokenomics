@@ -225,7 +225,7 @@ function hasDetail(row: RateRow): boolean {
   )
 }
 
-function RowDetail({ row }: { row: RateRow }) {
+export function RowDetail({ row }: { row: RateRow }) {
   const { rate } = row
   const meta = [
     { label: 'Released', value: rate.released ?? '-' },
