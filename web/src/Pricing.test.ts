@@ -1,6 +1,8 @@
+import { render, screen } from '@testing-library/react'
+import { createElement } from 'react'
 import { describe, expect, it } from 'vitest'
 import type { Bucket, MatchKind, ModelRate, ProviderRules, RateTable, Report } from './api'
-import { buildRow, estimatedModels, splitUnpriced } from './Pricing'
+import { buildRow, estimatedModels, RowDetail, splitUnpriced } from './Pricing'
 
 function rate(overrides: Partial<ModelRate> = {}): ModelRate {
   return {
@@ -234,6 +236,14 @@ describe('buildRow metadata', () => {
     expect(row.bands).toEqual(['from 272,001 input tokens: $6.00 in / $22.50 out'])
     expect(row.peak).toBe('Mon-Fri 01:00-04:00 UTC: $4.00 in / $16.00 out')
     expect(row.periods).toEqual(['2026-01-01 to 2026-03-01: $2.00 in / $15.00 out'])
+  })
+
+  it('detail lists the retirement date of a retired row', () => {
+    const r = rate({ match: 'gpt-5', provider: 'openai', status: 'retired', retired: '2026-12-11', verified: null })
+    const row = buildRow(r, ratesWith([r], { openai: RULES }), reportWith([]))
+    render(createElement(RowDetail, { row }))
+    expect(screen.getByText('Retired')).toBeInTheDocument()
+    expect(screen.getByText('2026-12-11')).toBeInTheDocument()
   })
 
   it('tags preview, retired and unverified rows', () => {
