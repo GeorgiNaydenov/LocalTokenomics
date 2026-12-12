@@ -21,11 +21,18 @@ DEMO_DB_PATH = DEMO_DIR / "usage.db"
 # up in the dashboard: priced, priced with a benign suffix, estimated and unpriced.
 DEMO_ESTIMATED_MODEL = "claude-opus-5-6"
 DEMO_UNPRICED_MODEL = "codex-auto-review"
+DEMO_BAND_MODEL = "claude-haiku-5-5"
+# Total input (uncached + cache read + cache write) of two early requests of every Haiku 5.5
+# session: one just under the 100,000 token threshold, one over it, so the demo shows the band
+# switching its price on the whole request.
+BAND_EDGE_TOTALS = {3: 95_000, 4: 104_000}
 CLAUDE_MODELS = [
-    ("claude-opus-5-5", 0.42),
-    ("claude-sonnet-5-5", 0.30),
+    ("claude-opus-5-5", 0.35),
+    ("claude-sonnet-5-5", 0.25),
     # A dated id: resolves to the claude-haiku-4-5 row through the quiet suffix match.
-    ("claude-haiku-4-5-20251001", 0.20),
+    ("claude-haiku-4-5-20251001", 0.15),
+    ("claude-fable-5-2", 0.07),
+    (DEMO_BAND_MODEL, 0.10),
     # Deliberately has no row of its own: priced from its parent claude-opus-5 and shown under
     # this id with a caution warning. This is the demo of the Estimated cost state.
     (DEMO_ESTIMATED_MODEL, 0.08),
@@ -130,8 +137,12 @@ def write_claude(root: Path, day: datetime, rng: random.Random, ordinal: int = 1
         stamp = day + timedelta(minutes=turn * rng.randint(1, 6))
         cache_write = rng.randint(2000, 60000) if turn == 0 or rng.random() < 0.15 else 0
         cache_read = cache_read + cache_write if turn else cache_write
+        fresh = rng.randint(1, 200)
+        if model == DEMO_BAND_MODEL and turn in BAND_EDGE_TOTALS:
+            cache_write = 0
+            cache_read = BAND_EDGE_TOTALS[turn] - fresh
         usage = {
-            "input_tokens": rng.randint(1, 200),
+            "input_tokens": fresh,
             "cache_creation_input_tokens": cache_write,
             "cache_read_input_tokens": cache_read if turn else 0,
             "output_tokens": rng.randint(200, 3000),

@@ -108,6 +108,18 @@ def test_demo_shows_priced_estimated_and_unpriced_states(tmp_path: Path) -> None
     assert table.unpriced_note(DEMO_UNPRICED_MODEL)
 
 
+def test_demo_has_haiku_5_5_requests_over_and_near_the_band(tmp_path: Path) -> None:
+    analysis = _demo_analysis(tmp_path)
+    totals = [
+        item.event.tokens.input_total
+        for item in analysis.events
+        if item.event.model == "claude-haiku-5-5" and item.event.tokens is not None
+    ]
+    assert any(total > 100_000 for total in totals), "no Haiku 5.5 request over the band"
+    assert any(90_000 <= total <= 100_000 for total in totals), "none just under the band"
+    assert any(item.event.model == "claude-fable-5-2" for item in analysis.events)
+
+
 def test_demo_context_windows_come_from_the_rate_table() -> None:
     assert context_window("claude-opus-5-5") == 1_000_000
     assert context_window("claude-haiku-4-5-20251001") == 200_000

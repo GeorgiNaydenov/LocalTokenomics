@@ -29,7 +29,13 @@ CONTEXT_WINDOW_UNSTATED = frozenset({"glm-5.1", "glm-5", "glm-4.6"})
 # Rows with `verified: null`: the vendor no longer lists them on its pricing page, so the
 # historical price kept from the previous table could not be re-read. Retired by Anthropic.
 UNVERIFIED_ROWS = frozenset(
-    {"claude-3-7-sonnet", "claude-3-5-sonnet", "claude-3-opus", "claude-3-haiku"}
+    {
+        "claude-3-7-sonnet",
+        "claude-3-5-sonnet",
+        "claude-3-5-haiku",
+        "claude-3-opus",
+        "claude-3-haiku",
+    }
 )
 
 # v1 `match` keys that were re-keyed to the vendor's real id: key -> successor row.
@@ -307,6 +313,111 @@ def test_claude_sonnet_5_5() -> None:
         output=M,
     ).total
     assert total == pytest.approx(18.70)
+
+
+def test_claude_sonnet_5_5_cache_read_halved_on_2026_10_07() -> None:
+    reads = {"uncached_input": 0, "cache_read": M, "output": 0}
+    # Anthropic release notes 2026-10-07: cache reads went from $0.20 to $0.10 (0.05x input);
+    # writes and every other price unchanged. The dated period keeps older history at $0.20.
+    assert cost("claude-sonnet-5-5", "2026-10-06T23:00:00", **reads).total == pytest.approx(0.20)
+    assert cost("claude-sonnet-5-5", "2026-10-07T00:00:00", **reads).total == pytest.approx(0.10)
+    writes = {"cache_write_5m": M, "cache_write_1h": M}
+    assert cost("claude-sonnet-5-5", "2026-10-06T23:00:00", **writes).total == pytest.approx(6.50)
+    assert cost("claude-sonnet-5-5", "2026-10-07T00:00:00", **writes).total == pytest.approx(6.50)
+
+
+def test_claude_fable_5_2_has_its_own_row() -> None:
+    for model in ("claude-fable-5-2", "claude-mythos-5-2"):
+        found = TABLE.lookup(model)
+        assert found is not None and found.match_kind == "exact", model
+        # 1M in x 8 + 1M out x 40 = 48.00 (not the Fable 5.1 price of 10 and 50)
+        assert cost(model, "2026-12-01T12:00:00", uncached_input=M, output=M).total == (
+            pytest.approx(48.00)
+        )
+        # cache read 0.20, 5m write 10, 1h write 16
+        cached = cost(
+            model,
+            "2026-12-01T12:00:00",
+            cache_read=M,
+            cache_write_5m=M,
+            cache_write_1h=M,
+        )
+        assert (cached.cache_read, cached.cache_write) == pytest.approx((0.20, 26.00))
+        # fast 16 in / 80 out
+        fast = cost(model, "2026-12-01T12:00:00", "fast", uncached_input=M, output=M)
+        assert fast.total == pytest.approx(96.00)
+
+
+@pytest.mark.parametrize(
+    ("tokens", "expected"),
+    [
+        pytest.param({"uncached_input": 100_000}, (0.01, 0.0, 0.0, 0.01), id="100000-base"),
+        pytest.param(
+            {"uncached_input": 15_000, "cache_read": 90_000, "output": 1_000},
+            (0.0075, 0.0045, 0.0025, 0.0145),
+            id="105000-over",
+        ),
+    ],
+)
+def test_claude_haiku_5_5_band_threshold(
+    tokens: dict[str, int], expected: tuple[float, float, float, float]
+) -> None:
+    # Base up to 100,000 prompt tokens: 0.10 in, 0.50 out, 0.01 read. Over it the WHOLE request
+    # bills the band: 0.50 in, 2.50 out, 0.05 read (total input counts cache reads too).
+    found = TABLE.lookup("claude-haiku-5-5")
+    assert found is not None and found.match_kind == "exact"
+    result = cost("claude-haiku-5-5", "2026-12-01T12:00:00", **tokens)
+    assert (result.uncached_input, result.cache_read, result.output, result.total) == (
+        pytest.approx(expected)
+    )
+
+
+def test_claude_haiku_5_5_batch_and_cache_writes_follow_the_page() -> None:
+    writes = {"cache_write_5m": M, "cache_write_1h": M}
+    # base (100,000 total input): 50,000 x 0.125 + 50,000 x 0.20 per M = 0.00625 + 0.01
+    small = {"cache_write_5m": 50_000, "cache_write_1h": 50_000}
+    assert cost("claude-haiku-5-5", "2026-12-01T12:00:00", **small).cache_write == (
+        pytest.approx(0.01625)
+    )
+    # over 100,000 prompt tokens the page lists 0.625 and 1.00 per M
+    over = cost("claude-haiku-5-5", "2026-12-01T12:00:00", uncached_input=100_001, **writes)
+    assert over.cache_write == pytest.approx(0.625 + 1.00)
+    # batch halves the base price: (50,000 x 0.10 + 50,000 x 0.50) per M x 0.5 = 0.015
+    base = cost(
+        "claude-haiku-5-5",
+        "2026-12-01T12:00:00",
+        "batch",
+        uncached_input=50_000,
+        output=50_000,
+    )
+    assert base.total == pytest.approx(0.015)
+    # and the band: (200,000 x 0.50 + 100,000 x 2.50) per M x 0.5 = 0.175
+    banded = cost(
+        "claude-haiku-5-5",
+        "2026-12-01T12:00:00",
+        "batch",
+        uncached_input=200_000,
+        output=100_000,
+    )
+    assert banded.total == pytest.approx(0.175)
+
+
+def test_claude_sonnet_4_5_is_retired_on_2026_11_30() -> None:
+    row = next(r for r in ROWS if r["match"] == "claude-sonnet-4-5")
+    assert row["status"] == "retired"
+    assert row["retired"] == "2026-11-30"
+    # retired rows keep pricing history
+    assert cost("claude-sonnet-4-5", "2026-06-01T12:00:00", uncached_input=M).total == (
+        pytest.approx(3.0)
+    )
+
+
+def test_anthropic_rows_cite_platform_claude_com() -> None:
+    anthropic = [row for row in ROWS if row["provider"] == "anthropic"]
+    assert len(anthropic) >= 20
+    for row in anthropic:
+        host = row["source"].split("/")[2]
+        assert host == "platform.claude.com", (row["match"], row["source"])
 
 
 def test_gpt_6_sol_short_context_versus_the_long_context_band() -> None:
