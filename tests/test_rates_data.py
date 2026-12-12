@@ -29,7 +29,13 @@ CONTEXT_WINDOW_UNSTATED = frozenset({"glm-5.1", "glm-5", "glm-4.6"})
 # Rows with `verified: null`: the vendor no longer lists them on its pricing page, so the
 # historical price kept from the previous table could not be re-read. Retired by Anthropic.
 UNVERIFIED_ROWS = frozenset(
-    {"claude-3-7-sonnet", "claude-3-5-sonnet", "claude-3-opus", "claude-3-haiku"}
+    {
+        "claude-3-7-sonnet",
+        "claude-3-5-sonnet",
+        "claude-3-5-haiku",
+        "claude-3-opus",
+        "claude-3-haiku",
+    }
 )
 
 # v1 `match` keys that were re-keyed to the vendor's real id: key -> successor row.
