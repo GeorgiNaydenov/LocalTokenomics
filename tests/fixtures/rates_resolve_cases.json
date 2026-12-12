@@ -813,5 +813,20 @@
     "id": "grok-build",
     "expect_match": null,
     "expect_kind": "none"
+  },
+  {
+    "id": "claude-fable-5-2",
+    "expect_match": "claude-fable-5-2",
+    "expect_kind": "exact"
+  },
+  {
+    "id": "claude-mythos-5-2",
+    "expect_match": "claude-mythos-5-2",
+    "expect_kind": "exact"
+  },
+  {
+    "id": "claude-haiku-5-5",
+    "expect_match": "claude-haiku-5-5",
+    "expect_kind": "exact"
   }
 ]
