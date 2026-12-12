@@ -105,13 +105,14 @@ def estimated_models(priced: Sequence[PricedEvent]) -> dict[str, int]:
 
 
 def tier_unpriced_models(priced: Sequence[PricedEvent]) -> dict[tuple[str, str], int]:
-    """(model id, tier) -> token volume, for requests billed at the standard price because
-    the row publishes no price for the tier they ran on."""
-    totals = _tokens_by(
-        priced,
-        lambda cost: cost.tier_unpriced,
-        lambda event: (event.model or "", event.tier),
-    )
+    """(model id, tier) -> token volume, for requests with no cost because the row publishes
+    no price for the tier they ran on. Their tokens still count; their cost is left out."""
+    totals: dict[tuple[str, str], int] = {}
+    for item in priced:
+        if item.state != "tier_unpriced" or not item.event.model:
+            continue
+        key = (item.event.model, item.event.tier)
+        totals[key] = totals.get(key, 0) + (item.event.tokens.total if item.event.tokens else 0)
     return dict(sorted(totals.items(), key=lambda entry: entry[1], reverse=True))
 
 
@@ -228,7 +229,7 @@ def analyze(
     for (model, tier), volume in tier_unpriced_models(priced).items():
         analysis.warnings.append(
             f"model {model!r} has no {tier} tier price in rates.json -- {volume:,} tokens were "
-            "billed at the standard rate instead"
+            "excluded from the cost"
         )
     analysis.warnings.extend(reported_cost_divergences(priced))
     age = analysis.rates_age_days

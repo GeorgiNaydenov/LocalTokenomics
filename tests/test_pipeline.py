@@ -616,7 +616,8 @@ def test_tier_unpriced_tokens_count_but_stay_out_of_the_cost_total() -> None:
     both = build_report([standard, flex], client_labels={}, model_label=lambda m: m or "unknown")
     only = build_report([standard], client_labels={}, model_label=lambda m: m or "unknown")
     assert both.totals.cost.total == pytest.approx(only.totals.cost.total)
-    assert both.totals.tokens.total == only.totals.tokens.total + 2_000
+    assert flex.event.tokens is not None
+    assert both.totals.tokens.total == only.totals.tokens.total + flex.event.tokens.total
     assert {row.session_id: row.cost_state for row in both.sessions} == {
         "s1": "priced",
         "s2": "tier_unpriced",

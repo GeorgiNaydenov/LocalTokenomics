@@ -280,7 +280,6 @@ def test_batch_without_an_explicit_variant_uses_the_merged_batch_multiplier() ->
     result = cost(table(row()), tier="batch", uncached_input=M, output=M)
     assert result.uncached_input == pytest.approx(4.0)  # provider batch 0.4, not the 0.5 default
     assert result.output == pytest.approx(16.0)
-    assert result.tier_unpriced is False
 
 
 def test_an_explicit_batch_variant_is_not_discounted_again() -> None:
@@ -486,6 +485,11 @@ def test_the_v1_rates_file_still_loads_and_prices_every_row_identically() -> Non
         found = rates.lookup(source["match"])
         assert found is not None and found.match_kind == "exact"
         for tier in ("standard", "fast", "batch", "flex"):
+            if tier not in ("standard", "batch") and tier not in source.get("variants", {}):
+                # the v1 arithmetic billed this at the standard price; the row never published
+                # a price for the tier, so now it gets none
+                assert price_for(rates, source["match"], tier, tokens) == (None, "tier_unpriced")
+                continue
             expected = _old_cost(raw, source, raw["providers"], tier, tokens)
             got = cost_for(rates, source["match"], tier, tokens)
             assert (
@@ -496,8 +500,10 @@ def test_the_v1_rates_file_still_loads_and_prices_every_row_identically() -> Non
             ) == pytest.approx(expected), (source["match"], tier)
 
 
-def cost_for(rates: RateTable, model: str, tier: str, tokens: TokenUsage) -> CostBreakdown:
-    result, state = price_event(
+def price_for(
+    rates: RateTable, model: str, tier: str, tokens: TokenUsage
+) -> tuple[CostBreakdown | None, str]:
+    return price_event(
         UsageEvent(
             source="s",
             client="c",
@@ -509,6 +515,10 @@ def cost_for(rates: RateTable, model: str, tier: str, tokens: TokenUsage) -> Cos
         ),
         rates,
     )
+
+
+def cost_for(rates: RateTable, model: str, tier: str, tokens: TokenUsage) -> CostBreakdown:
+    result, state = price_for(rates, model, tier, tokens)
     assert state == "priced" and result is not None
     return result
 

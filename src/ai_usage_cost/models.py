@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import AliasChoices, BaseModel, Field, computed_field
 
-CostState = Literal["priced", "free", "unpriced", "unavailable"]
+CostState = Literal["priced", "free", "unpriced", "tier_unpriced", "unavailable"]
 Provenance = Literal["measured", "derived", "estimated", "inferred", "unavailable"]
 
 
@@ -82,9 +82,6 @@ class CostBreakdown(BaseModel):
     # from a shorter model-id prefix (RateTable.lookup's `estimated` match kind) rather than
     # a row or a benign suffix of one -- surfaced so a silent mis-price is loud.
     estimated: bool = Field(default=False, validation_alias=AliasChoices("estimated", "inherited"))
-    # True when an event asked for a service tier the row has no price for and was billed at
-    # the standard price instead. Internal: feeds the `tier_unpriced` warning, never serialized.
-    tier_unpriced: bool = Field(default=False, exclude=True)
 
     @computed_field  # type: ignore[prop-decorator]
     @property
@@ -110,7 +107,6 @@ class CostBreakdown(BaseModel):
             output=self.output + other.output,
             no_cache_equivalent=self.no_cache_equivalent + other.no_cache_equivalent,
             estimated=self.estimated or other.estimated,
-            tier_unpriced=self.tier_unpriced or other.tier_unpriced,
         )
 
 

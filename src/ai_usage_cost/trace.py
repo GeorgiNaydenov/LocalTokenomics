@@ -42,7 +42,13 @@ LARGE_CALL_TOKENS = 10_000
 UNATTRIBUTED_TURN_KEY = "unattributed"
 UNATTRIBUTED_TURN_LABEL = "Outside any turn"
 
-_COST_RANK: dict[CostState, int] = {"priced": 0, "free": 1, "unpriced": 2, "unavailable": 3}
+_COST_RANK: dict[CostState, int] = {
+    "priced": 0,
+    "free": 1,
+    "unpriced": 2,
+    "tier_unpriced": 3,
+    "unavailable": 4,
+}
 _PROVENANCE_RANK: dict[Provenance, int] = {
     "measured": 0,
     "derived": 1,

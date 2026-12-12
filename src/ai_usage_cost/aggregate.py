@@ -17,7 +17,13 @@ UNATTRIBUTED = "(no project)"
 
 SessionFlags = Mapping[tuple[str, str], tuple[bool, int, str]]
 
-_STATE_RANK: dict[CostState, int] = {"priced": 0, "free": 1, "unpriced": 2, "unavailable": 3}
+_STATE_RANK: dict[CostState, int] = {
+    "priced": 0,
+    "free": 1,
+    "unpriced": 2,
+    "tier_unpriced": 3,
+    "unavailable": 4,
+}
 # Lower rank wins when picking a session's display title from its events: a tool's own
 # title always beats a derived one, and "folder" (no title found at all) is the last resort.
 _TITLE_SOURCE_RANK: dict[str, int] = {"tool": 0, "summary": 1, "prompt": 2, "folder": 3}
@@ -285,7 +291,7 @@ _SIMPLE_CLASSIFICATION: dict[str, tuple[WarningSeverity, str | None]] = {
     ),
     "tier_unpriced": (
         WarningSeverity.info,
-        "no price published for this service tier in rates.json; billed at the standard rate",
+        "no price published for this service tier in rates.json; its tokens count, cost left out",
     ),
     "reported_cost_divergence": (
         WarningSeverity.caution,
